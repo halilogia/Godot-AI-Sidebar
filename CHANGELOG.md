@@ -9,6 +9,8 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
 ## [Unreleased]
 
+- **`tools/game_shot.gd` sahne seçimi:** İsteğe bağlı 5. argüman (`res://...tscn`) ana sahne yerine o sahneyi açıp çeker. Paralel çalışan ajanlar kendi özelliklerinin demo sahnesini `project.godot`'a dokunmadan görüntüleyebilir. Argümansız davranış değişmedi.
+
 - **`tools/game_playtest.gd` yutulan tuş:** `screenshot` adımından hemen sonraki `press`/`hold`/`key` kaybolmuyor. `frame_post_draw`'dan dönen eşyordam tuşu, düğümlerin `_process`'i bittikten sonra basıyordu. Bu yüzden `is_action_just_pressed` onu hiç görmüyordu ve senaryo bir adım kayıyordu. Girdi adımları artık `process_frame` ile kare başına hizalanır.
 
 - **`godot-2d-pixel-lighting` tuzakları:** Fragment'teki `COLOR`'ın zaten doku × köşe rengi olduğu (`c * COLOR` renkleri karesine çıkarır, atlas hücresinde siler), alt-piksel rüzgârın `round()`'da kaybolması ve kalibrasyonu, çimenin oyuncunun önüne y-sıralı ikinci geçişle çizilmesi eklendi.

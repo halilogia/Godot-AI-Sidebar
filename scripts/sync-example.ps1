@@ -214,6 +214,56 @@ function Get-AllGodotProjects() {
         }
     }
 
+    # 3. Desktop\GitHub\games ve Desktop\GitHub\apps Klasöründekiler
+    $homeDir = [Environment]::GetFolderPath("UserProfile")
+    $gitHubDirs = @(
+        (Join-Path $homeDir "Desktop\GitHub\games"),
+        (Join-Path $homeDir "Desktop\GitHub\apps")
+    )
+    foreach ($ghDir in $gitHubDirs) {
+        if (Test-Path $ghDir) {
+            Get-ChildItem -Path $ghDir -Filter "project.godot" -Recurse -Depth 2 -ErrorAction SilentlyContinue | ForEach-Object {
+                $projDir = $_.Directory.FullName
+                if (($projDir -ne $RepoRoot) -and (-not $projDir.StartsWith($RepoRoot))) {
+                    $already = $list | Where-Object { $_.Path -eq $projDir }
+                    if (-not $already) {
+                        $list += [PSCustomObject]@{
+                            Name = $_.Directory.Name
+                            Path = $projDir
+                            Location = "GitHub Games/Apps"
+                            DisplayHint = $projDir
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    # 4. Godot projects.cfg Dosyasında Kayıtlı Olan Projeler
+    $godotCfg = Join-Path $env:APPDATA "Godot\projects.cfg"
+    if (Test-Path $godotCfg) {
+        $lines = Get-Content $godotCfg
+        foreach ($line in $lines) {
+            if ($line -match '^\[(.*?)\]$') {
+                $rawPath = $matches[1].Trim()
+                if (Test-Path (Join-Path $rawPath "project.godot")) {
+                    $fullPath = (Get-Item $rawPath).FullName
+                    if (($fullPath -ne $RepoRoot) -and (-not $fullPath.StartsWith($RepoRoot))) {
+                        $already = $list | Where-Object { $_.Path -eq $fullPath }
+                        if (-not $already) {
+                            $list += [PSCustomObject]@{
+                                Name = (Split-Path $fullPath -Leaf)
+                                Path = $fullPath
+                                Location = "Godot Proje Listesi"
+                                DisplayHint = $fullPath
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     # Not: "return ,$list" diziyi bir kez daha sarıyordu; birden çok proje menüde tek satır görünüyordu.
     return $list
 }

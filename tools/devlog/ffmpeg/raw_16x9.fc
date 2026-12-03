@@ -1,0 +1,1 @@
+[0:v]scale=1920:1080:flags=neighbor:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[v]

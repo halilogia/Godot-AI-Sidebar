@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pixelfx-godot",
+  "name": "pixelfx-godot",
+  "version": "1.0.0",
+  "sourceUrl": "https://github.com/norvancc/pixelfx-godot",
+  "commitSha": "pinned-local-snapshot",
+  "contentSha256": "c6522dafb423bd4a12964e7ba7d4ed609996e9099a3ca69dbcae13f0c62daac4",
+  "verifiedAt": "2026-11-23T18:40:51.621Z",
+  "securityVerdict": "CLEAN",
+  "findingsCount": 0,
+  "allowedTools": [],
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "eddb2e62fb8f38deeeee793a4c177ba4e5f06183c2e70141ec75839f58d5ab41",
+      "bytes": 6204
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "id": "foliage-3d-pipeline",
+  "name": "foliage-3d-pipeline",
+  "version": "1.0.0",
+  "sourceUrl": "https://x.com/Stefan_3D_AI/status/2124152437493969090",
+  "commitSha": "pinned-local-snapshot",
+  "contentSha256": "ab6d13907e0cdb9fe0d8c5ae4e20fcaf7a04485f56bd87ffdafc49ed2a2d319c",
+  "verifiedAt": "2026-11-21T18:57:23.270Z",
+  "securityVerdict": "CLEAN",
+  "findingsCount": 0,
+  "allowedTools": [],
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "1abe9efee9ed080fcbf373f151624e6b10899870038bd8179c740527f4925d08",
+      "bytes": 3020
+    }
+  ]
+}

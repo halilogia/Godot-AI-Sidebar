@@ -1,0 +1,59 @@
+[
+ {
+  "id": "arena",
+  "version": "0.2.0",
+  "day": 1,
+  "title": "PixelVFX Arena: büyücü hareketi, Fire Ring / Frost Nova / Chain Bolt / Thorn Trap",
+  "added": "0.2.0",
+  "reels": {
+   "frame": "zoom",
+   "background": "blur"
+  },
+  "settings": {
+   "hide_ui": false
+  },
+  "steps": [
+   {
+    "frames": 1080
+   }
+  ]
+ },
+ {
+  "id": "roguelite",
+  "version": "0.3.0",
+  "day": 2,
+  "title": "XP kristalleri mıknatısla çekilir, seviye atla, üç kart seç, zıplayan sandığı aç",
+  "added": "0.3.0",
+  "reels": {
+   "frame": "fit",
+   "background": "blur"
+  },
+  "settings": {
+   "hide_ui": false
+  },
+  "steps": [
+   {
+    "frames": 1500
+   }
+  ]
+ },
+ {
+  "id": "feel",
+  "version": "0.4.0",
+  "day": 3,
+  "title": "Taçlı elitler, vuruş karesine kilitli saldırı uyarısı, 5. dalga bossu, koşu özeti",
+  "added": "unreleased",
+  "reels": {
+   "frame": "fit",
+   "background": "blur"
+  },
+  "settings": {
+   "hide_ui": false
+  },
+  "steps": [
+   {
+    "frames": 1500
+   }
+  ]
+ }
+]

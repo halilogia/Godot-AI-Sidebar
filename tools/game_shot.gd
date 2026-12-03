@@ -4,8 +4,9 @@ extends SceneTree
 ## yazar (pencere yakalama değil; ajanın take_runtime_screenshot'ı ile aynı okuma). Demoların gerçek görünümünü
 ## karşılaştırmak için (görsel skill'lerin önce / sonra ölçümü).
 ##
-##   godot --path <proje> -s <bu dosyanın mutlak yolu> -- <çıktı.png> [bekleme_sn=3] [genişlik=1152] [yükseklik=648]
-## Pencere gerekir (headless çizmez). Tuş göndermez: oyun kendi açılış durumunda görüntülenir.
+##   godot --path <proje> -s <bu dosyanın mutlak yolu> -- <çıktı.png> [bekleme_sn=3] [genişlik=1152] [yükseklik=648] [sahne]
+## Pencere gerekir (headless çizmez). Tuş göndermez: sahne kendi açılış durumunda görüntülenir.
+## sahne (res:// yolu) verilirse ana sahne yerine o açılır, ör. bir özelliğin demo sahnesi.
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -14,7 +15,7 @@ func _initialize() -> void:
 	var w := int(args[2]) if args.size() > 2 else 1152
 	var h := int(args[3]) if args.size() > 3 else 648
 	root.size = Vector2i(w, h)
-	var main_path := str(ProjectSettings.get_setting("application/run/main_scene", ""))
+	var main_path := args[4] if args.size() > 4 else str(ProjectSettings.get_setting("application/run/main_scene", ""))
 	var packed := load(main_path) as PackedScene
 	if packed == null:
 		printerr("[game_shot] Ana sahne yüklenemedi: ", main_path)

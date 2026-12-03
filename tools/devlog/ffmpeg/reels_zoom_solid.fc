@@ -1,0 +1,1 @@
+[0:v]crop=360:360,scale=1080:1080:flags=neighbor,pad=1080:1920:0:(oh-ih)/2:color=0x0B0912,scale=out_color_matrix=bt709:out_range=tv:flags=neighbor,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[v]

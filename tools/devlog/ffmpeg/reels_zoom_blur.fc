@@ -1,0 +1,1 @@
+[0:v]split=2[a][b];[a]crop=202:250:219:55,scale=1080:1920:flags=bicubic,gblur=sigma=26,eq=brightness=-0.2:saturation=0.65,format=rgb24[bg];[b]crop=360:360,scale=1080:1080:flags=neighbor[px];[bg][px]overlay=x=0:y=(H-h)/2:format=rgb,scale=out_color_matrix=bt709:out_range=tv:flags=neighbor,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[v]

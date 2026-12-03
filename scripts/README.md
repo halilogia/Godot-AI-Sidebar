@@ -10,8 +10,9 @@ Bu dizin, Godot AI Core eklentisinin geliştirme araçlarını, örnek oyun proj
 | :--- | :--- | :--- |
 | **`sync-example.bat`** | Windows Başlatıcı | `sync-example.ps1` dosyasını çift tıklayarak çalıştırmayı sağlayan UTF-8 köprüsü. |
 | **`sync-example.ps1`** | PowerShell Otomasyonu | Eklentiyi `examples/` altındaki oyunlara kopyalayan, bağlayan veya canlı izleyen ana script. |
-| **`EnemyAuto.gd`** | GDScript Örneği | Basit 2D devriye (patrol) gezen düşman yapay zekası prototip scripti. |
-| **`InteractableChest.gd`** | GDScript Örneği | 2D etkileşimli nesne / sandık mekaniği örneği (`Area2D` ve `interacted` sinyali). |
+
+> **Not:** Örnek GDScript dosyaları (`EnemyAuto.gd`, `InteractableChest.gd`) kaldırıldı.
+> Eklentinin gerçek üretim çıktısını görmek için `demos/` klasörüne bakın.
 
 ---
 

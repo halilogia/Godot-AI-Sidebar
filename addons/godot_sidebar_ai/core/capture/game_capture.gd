@@ -241,3 +241,49 @@ static func remove_release_hook(proj_dir: String) -> void:
 ## Projede klip manifesti (tools/devlog/clips.json) var mı: yoksa kanca çalışmaz.
 static func has_manifest(proj_dir: String) -> bool:
 	return FileAccess.file_exists(proj_dir.trim_suffix("/").path_join("tools/devlog/clips.json"))
+
+## res://recordings klasörünü sistem dosya yöneticisinde açar.
+static func open_recordings_dir() -> void:
+	var path := ProjectSettings.globalize_path("res://recordings")
+	if not DirAccess.dir_exists_absolute(path):
+		DirAccess.make_dir_recursive_absolute(path)
+	OS.shell_open(path)
+
+## Devlog klasörünü sistem dosya yöneticisinde açar.
+static func open_devlog_dir() -> void:
+	var path := output_dir(project_dir())
+	if not DirAccess.dir_exists_absolute(path):
+		DirAccess.make_dir_recursive_absolute(path)
+	OS.shell_open(path)
+
+## En son oluşturulan video kaydının mutlak yolunu bulur (res://recordings veya Devlog klasörü).
+static func get_last_recording() -> String:
+	var candidates: Array[String] = []
+	var rec_dir := ProjectSettings.globalize_path("res://recordings")
+	_collect_video_files(rec_dir, candidates)
+	var dev_dir := output_dir(project_dir())
+	_collect_video_files(dev_dir, candidates)
+	if candidates.is_empty():
+		return ""
+	var newest_path := ""
+	var newest_time: int = 0
+	for c in candidates:
+		var mtime: int = FileAccess.get_modified_time(c)
+		if mtime > newest_time:
+			newest_time = mtime
+			newest_path = c
+	return newest_path
+
+static func _collect_video_files(dir_path: String, out_list: Array[String]) -> void:
+	if not DirAccess.dir_exists_absolute(dir_path):
+		return
+	var da := DirAccess.open(dir_path)
+	if da == null:
+		return
+	da.list_dir_begin()
+	var fname := da.get_next()
+	while fname != "":
+		if not da.current_is_dir() and (fname.ends_with(".mp4") or fname.ends_with(".avi") or fname.ends_with(".png")):
+			out_list.append(dir_path.path_join(fname))
+		fname = da.get_next()
+	da.list_dir_end()

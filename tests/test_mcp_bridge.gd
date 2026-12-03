@@ -110,6 +110,7 @@ static func run() -> Dictionary:
 	var all_annotated := true
 	var stateful_ok := false
 	var readonly_ok := false
+	var ui_annotations := {}
 	for t_v: Variant in tools_list:
 		var t: Dictionary = t_v
 		tool_names.append(str(t["name"]))
@@ -119,6 +120,12 @@ static func run() -> Dictionary:
 			stateful_ok = t["annotations"]["readOnlyHint"] == false
 		elif t["name"] == "get_runtime_errors":
 			readonly_ok = t["annotations"]["readOnlyHint"] == true
+		if t["name"] in ["audit_ui_layout", "audit_ui_touch", "capture_ui_preview", "scaffold_ui_theme"] and t.has("annotations"):
+			ui_annotations[t["name"]] = t["annotations"]["readOnlyHint"]
+	var ui_ann_ok: bool = ui_annotations.get("audit_ui_layout") == true \
+			and ui_annotations.get("audit_ui_touch") == true \
+			and ui_annotations.get("capture_ui_preview") == false \
+			and ui_annotations.get("scaffold_ui_theme") == false
 	var sorted_names := tool_names.duplicate()
 	sorted_names.sort()
 	var cr := AISidebarMcpProtocol.to_call_result({"success": true, "data": {"n": 1}})
@@ -129,7 +136,7 @@ static func run() -> Dictionary:
 	var hdr_bad_method := AISidebarMcpProtocol.validate_headers({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, {"mcp-method": "tools/call"})
 	var hdr_bad_name := AISidebarMcpProtocol.validate_headers({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "a"}}, {"mcp-name": "b"})
 	var hdr_bad_version := AISidebarMcpProtocol.validate_headers({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}, {"mcp-protocol-version": "1999-01-01"})
-	if dres["supportedVersions"][0] == "2026-07-28" and dres["resultType"] == "complete" and dres["serverInfo"]["name"] == "godot-ai-sidebar" 			and bad_meta["reply"]["error"]["code"] == -32022 and bad_meta["reply"]["error"]["data"]["supported"].size() >= 3 			and tl["ttlMs"] > 0 and tl["cacheScope"] == "private" and tl["resultType"] == "complete" 			and tool_names == sorted_names and all_annotated and stateful_ok and readonly_ok and "audit_runtime_ui" in tool_names and "diagnose_physics" in tool_names and "set_runtime_property" in tool_names 			and cr["structuredContent"]["data"]["n"] == 1 and cr["isError"] == false and esc_text == "red textbell" and esc_json_ok 			and hdr_ok and hdr_bad_method["error"]["code"] == -32020 and hdr_bad_name["error"]["code"] == -32020 and hdr_bad_version["error"]["code"] == -32022:
+	if dres["supportedVersions"][0] == "2026-07-28" and dres["resultType"] == "complete" and dres["serverInfo"]["name"] == "godot-ai-sidebar" 			and bad_meta["reply"]["error"]["code"] == -32022 and bad_meta["reply"]["error"]["data"]["supported"].size() >= 3 			and tl["ttlMs"] > 0 and tl["cacheScope"] == "private" and tl["resultType"] == "complete" 			and tool_names == sorted_names and all_annotated and stateful_ok and readonly_ok and ui_ann_ok and "audit_runtime_ui" in tool_names and "diagnose_physics" in tool_names and "set_runtime_property" in tool_names 			and cr["structuredContent"]["data"]["n"] == 1 and cr["isError"] == false and esc_text == "red textbell" and esc_json_ok 			and hdr_ok and hdr_bad_method["error"]["code"] == -32020 and hdr_bad_name["error"]["code"] == -32020 and hdr_bad_version["error"]["code"] == -32022:
 		passed += 1
 	else:
 		failed += 1

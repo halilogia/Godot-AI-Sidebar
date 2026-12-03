@@ -9,6 +9,8 @@ class_name AISidebarDebuggerPlugin
 signal response_received(request_id: String, payload: Dictionary)
 
 static var instance: AISidebarDebuggerPlugin = null
+## Son tamamlanan video kaydının mutlak yolu (Movie Writer veya Game Capture).
+static var last_recording_path: String = ""
 ## Ajanın başlattığı oyunda betik hatası oyunu hata ayıklayıcıda DURDURMASIN (Godot'nun "hata molalarını
 ## yoksay" ayarı oyuna gönderilir; hata yine günlüğe düşer). Aksi halde oyun ilk hatada donar: inspect
 ## çalışır ama send_input / wait_for_runtime gibi bekleyen araçlar zaman aşımına düşer (benchmark: RPG,
@@ -176,8 +178,11 @@ static func _on_session_stopped() -> void:
 		return
 	f.close()
 
+	var t := Time.get_datetime_dict_from_system()
+	var stamp := "%04d%02d%02d_%02d%02d%02d" % [int(t["year"]), int(t["month"]), int(t["day"]), int(t["hour"]), int(t["minute"]), int(t["second"])]
 	var dir: String = avi_path.get_base_dir()
-	var mp4_path: String = dir.path_join("gameplay.mp4")
+	var mp4_name := "gameplay_%s.mp4" % stamp
+	var mp4_path: String = dir.path_join(mp4_name)
 	var args: PackedStringArray = PackedStringArray([
 		"-y", "-loglevel", "error", "-i", avi_path,
 		"-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
@@ -185,4 +190,36 @@ static func _on_session_stopped() -> void:
 	])
 	var pid: int = OS.create_process("ffmpeg", args)
 	if pid > 0:
-		print_rich("[color=green][Godot AI][/color] [Movie Maker] Oynanış kaydı MP4 formatına dönüştürülüyor: [code]%s[/code]" % mp4_path)
+		print_rich("[color=green][Godot AI][/color] [Movie Maker] Oynanış kaydı MP4 formatına dönüştürülüyor: [code]%s[/code]" % mp4_name)
+		_monitor_ffmpeg(pid, avi_path, mp4_path)
+	else:
+		print_rich("[color=yellow][Godot AI][/color] [Movie Maker] FFmpeg bulunamadı, ham kayıt korundu: [code]%s[/code]" % avi_path)
+
+static func _monitor_ffmpeg(pid: int, avi_path: String, mp4_path: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	_poll_ffmpeg(tree, pid, avi_path, mp4_path, 0)
+
+static func _poll_ffmpeg(tree: SceneTree, pid: int, avi_path: String, mp4_path: String, elapsed_steps: int) -> void:
+	if not OS.is_process_running(pid):
+		if FileAccess.file_exists(mp4_path):
+			var f := FileAccess.open(mp4_path, FileAccess.READ)
+			if f != null and f.get_length() > 1000:
+				f.close()
+				# Ham AVI dosyasını temizle (disk tasarrufu)
+				DirAccess.remove_absolute(avi_path)
+				last_recording_path = mp4_path
+				print_rich("[color=green][Godot AI][/color] [Movie Maker] Kayıt hazır: [code]%s[/code]" % mp4_path)
+				OS.shell_show_in_file_manager(mp4_path)
+				return
+			if f != null:
+				f.close()
+		print_rich("[color=red][Godot AI][/color] [Movie Maker] MP4 dönüştürme tamamlanamadı.")
+		return
+	# En fazla 120 adım x 0.5s = 60 saniye bekle
+	if elapsed_steps >= 120:
+		return
+	tree.create_timer(0.5).timeout.connect(func() -> void:
+		_poll_ffmpeg(tree, pid, avi_path, mp4_path, elapsed_steps + 1)
+	)

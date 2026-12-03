@@ -556,5 +556,11 @@
   "devlog_settings_err_write": "Kanca dosyası yazılamadı.",
   "devlog_settings_how_title": "Nasıl çalışır",
   "devlog_settings_how": "Görünür her özellik tools/devlog/clips.json'a bir klip girdisi (kamera adımları) alır. Sürüm etiketi \"unreleased\" olan bütün girdileri çeker, tek 1080x1920 MP4'te birleştirir ve girdileri sürüm adıyla işaretler.",
-  "devlog_settings_where": "Çıktı: <proje>/../../Devlog/<proje adı>/. Günlük: .git/devlog_hook.log. Tek bir komutta kancayı durdurmak için DEVLOG_AUTO=0."
+  "devlog_settings_where": "Çıktı: <proje>/../../Devlog/<proje adı>/. Günlük: .git/devlog_hook.log. Tek bir komutta kancayı durdurmak için DEVLOG_AUTO=0.",
+  "devlog_recordings_title": "Kayıtlar",
+  "devlog_btn_recordings_dir": "Kayıtlar Klasörü",
+  "devlog_btn_devlog_dir": "Devlog Klasörü",
+  "devlog_last_recording": "Son kayıt: {name}",
+  "devlog_btn_show_file": "Göster",
+  "devlog_no_recordings": "Henüz kayıt yok"
 }

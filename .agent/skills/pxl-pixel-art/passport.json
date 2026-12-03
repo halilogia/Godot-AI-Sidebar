@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pxl-pixel-art",
+  "name": "pxl-pixel-art",
+  "version": "1.0.0",
+  "commitSha": "pinned-local-snapshot",
+  "contentSha256": "721e8a4369eb1a58daf2c2c1b4dfc328a734e3699faedbea477df62798d16a8c",
+  "verifiedAt": "2026-10-30T20:24:57.968Z",
+  "securityVerdict": "CLEAN",
+  "findingsCount": 0,
+  "allowedTools": [],
+  "files": [
+    {
+      "path": "bin/pxl.js",
+      "sha256": "10b73fee6bf2a80718e6a5229c55c6562e22de95d891553db84d3e5210bfcd98",
+      "bytes": 873
+    },
+    {
+      "path": "examples/basics.px.js",
+      "sha256": "82f116251e4f05d88b6f14eb91b5ebb88c234012cbcdb2aa666d097d5ff981d1",
+      "bytes": 1587
+    },
+    {
+      "path": "examples/cave.px.js",
+      "sha256": "0a4af43ef4a97b1168c242282d1446cd17af385f4f9282e77959f8ac0205c617",
+      "bytes": 7354
+    },
+    {
+      "path": "examples/grotto.px.js",
+      "sha256": "06996083b1a2f61cff7debd23ddd9dbaa5c64cb4ca3a868293eb6b994ab27313",
+      "bytes": 17728
+    },
+    {
+      "path": "examples/lighting.px.js",
+      "sha256": "67884df40640693125f84726b6f69622c2507785fa37a6aac05423908fd3b5cf",
+      "bytes": 2915
+    },
+    {
+      "path": "examples/moon_bakery_3d.px.js",
+      "sha256": "3ad8668954935e9733203757d4b934f56ff7816d60ff59a7aebc6deacb9a4b57",
+      "bytes": 10334
+    },
+    {
+      "path": "examples/moon_bakery_flat.px.js",
+      "sha256": "34774af8803c358638ea50cfc615c8f01366c38bedf57538872c50198b0edeab",
+      "bytes": 8147
+    },
+    {
+      "path": "examples/moon_bakery.px.js",
+      "sha256": "34774af8803c358638ea50cfc615c8f01366c38bedf57538872c50198b0edeab",
+      "bytes": 8147
+    },
+    {
+      "path": "examples/neon_noodle_3d.px.js",
+      "sha256": "f2c52f876c75b8e0166b2bd598950abb6d7c885a43154e90a825191d73378f3d",
+      "bytes": 11341
+    },
+    {
+      "path": "examples/no_magic.px.js",
+      "sha256": "0c335419ce5256c3b46dc2e1cef6c84a5458f398495d2ebbf02d5bfd05ea7d85",
+      "bytes": 36773
+    },
+    {
+      "path": "examples/normals.px.js",
+      "sha256": "ce0afe650b0813e43dba6b82d2dcaa209e05b937eee5f191f487f5c67caf1205",
+      "bytes": 2412
+    },
+    {
+      "path": "examples/outpost.px.js",
+      "sha256": "21ea3579323c5dedc6d1e9ef90f8d668834bac9f0c158e6a5effe4f5e3d5cd6a",
+      "bytes": 5460
+    },
+    {
+      "path": "examples/shop.px.js",
+      "sha256": "f4ced1b3369bcb8343d2661fbc452f30e84d621c842c067dd1135c13c3d9ac3d",
+      "bytes": 9398
+    },
+    {
+      "path": "examples/tackle.px.js",
+      "sha256": "9a18fe8d77b70154b9d9df4feff98a94b4e39f7d9b7c329c7417a482b65c76be",
+      "bytes": 14514
+    },
+    {
+      "path": "lighting.md",
+      "sha256": "6ec8e2c49dc71619a83caf3cfa9aaa795de82952687262dee96889ba59de65cf",
+      "bytes": 7347
+    },
+    {
+      "path": "package.json",
+      "sha256": "f9243e5fc0b9c2a6f1f807993e92e292c4024b958a0bfd64e03edee438482d66",
+      "bytes": 1293
+    },
+    {
+      "path": "reference.md",
+      "sha256": "7fe59ed82ecae4f74a5d1fc976dac7082dcfaa8747d2fb7920db291572d6ef04",
+      "bytes": 11914
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "48d249e5c533e1530e2b3e3abe6536f149d5fb1a472753f1babcf942e74c117c",
+      "bytes": 6478
+    },
+    {
+      "path": "src/core/build.ts",
+      "sha256": "bf46b3c0cc10930d6bb397ff5b2a02f0930d2c6d1b5eb6431cb04bfbc7253d05",
+      "bytes": 13759
+    },
+    {
+      "path": "src/core/canvas.ts",
+      "sha256": "0287f0db54a9829c7dd51b59402dbe4c8fccd0c240fc4cfd9e8f9756fd273139",
+      "bytes": 23491
+    },
+    {
+      "path": "src/core/color.ts",
+      "sha256": "ab1f126e08a20f1221c26736dadef500d1dfc357e3d6f8cc7181e52a18e8b9df",
+      "bytes": 1306
+    },
+    {
+      "path": "src/core/errors.ts",
+      "sha256": "f54611093e8b769243f29de483cafeb8cc16f91ad7d83da914d11128bbf47f84",
+      "bytes": 2593
+    },
+    {
+      "path": "src/core/font.ts",
+      "sha256": "9012b2a43b2473fd8bf36a31850d2e972d6fff514687e11150ff68064a1469ac",
+      "bytes": 2548
+    },
+    {
+      "path": "src/core/glow.ts",
+      "sha256": "7ecf9d5c1671d994dd9578860fedf4d100e0ddb699799f1376a5ce23ae52dd8b",
+      "bytes": 3621
+    },
+    {
+      "path": "src/core/image.ts",
+      "sha256": "04397980e3cf570e4d2a43d81cbb4ec05b99332993906d422e513d03d3bdd973",
+      "bytes": 8808
+    },
+    {
+      "path": "src/core/index.ts",
+      "sha256": "ef5cc091422e1feffd49bb6d5961313c82f29d0564aa2173df20bbdb4b1c038a",
+      "bytes": 564
+    },
+    {
+      "path": "src/core/light.ts",
+      "sha256": "8181cf7dbf18981e8a48e41cdddc139d285e8c8e272196af47b0a22d42b51110",
+      "bytes": 10160
+    },
+    {
+      "path": "src/core/model.ts",
+      "sha256": "4d3fdb650b088d0e78797b24268d5fa2700ec72297643754b1867c8a1c8d3022",
+      "bytes": 7426
+    },
+    {
+      "path": "src/core/normals.ts",
+      "sha256": "cae086c43a9f862a0a52687118743501a35d2cf5b4369ac8e58bdd1d670b17dd",
+      "bytes": 5843
+    },
+    {
+      "path": "src/core/palette.ts",
+      "sha256": "39d6d4ebb7eebfb63b67e82133ab86735a7679faa9de965fe5478a20ad8cc78c",
+      "bytes": 6414
+    },
+    {
+      "path": "src/core/project.ts",
+      "sha256": "4b110a97b454a09d679419fa4151008c4a9b14afae62a38e066fdb1e0e77b82f",
+      "bytes": 16265
+    },
+    {
+      "path": "src/core/render.ts",
+      "sha256": "fface732a37ba93b22f7edb919b31334421d87680520ad15eab04daada93eaee",
+      "bytes": 4017
+    },
+    {
+      "path": "src/core/trace.ts",
+      "sha256": "3a96f432d6830d62826f5f05f04836f33f4b5d843243368a658ae43471b4f041",
+      "bytes": 2022
+    },
+    {
+      "path": "src/core/util.ts",
+      "sha256": "c66594a725c2e22cc2b4a4ee6b0393e981bf8589ea16a9d4745c36892530b202",
+      "bytes": 4954
+    },
+    {
+      "path": "src/index.ts",
+      "sha256": "9bc51fc4d9897db813548af715f727bcda9eb6be460fc8ca036cb4b237edce3c",
+      "bytes": 326
+    },
+    {
+      "path": "src/node/cli.ts",
+      "sha256": "e1f4465a7b2c3886dbc9d83c5a335d5111e42c0c62632c94acf331f67adeaad9",
+      "bytes": 4329
+    },
+    {
+      "path": "src/node/gif.ts",
+      "sha256": "4f21d80b35c692cee42ed4ec40ffe5bee269ddee6d120eedf52ea96c9dcf5531",
+      "bytes": 6739
+    },
+    {
+      "path": "src/node/load.ts",
+      "sha256": "95347dbfb2e89a96e34f7799bcf038377f106acec5bbc7dbacf337d035946e9f",
+      "bytes": 2666
+    },
+    {
+      "path": "src/node/output.ts",
+      "sha256": "9753b48e6b9857190009c041dc50c0bbaa4bfc02de43f7aa8814ae94fddfdee9",
+      "bytes": 5026
+    },
+    {
+      "path": "src/node/png.ts",
+      "sha256": "66701ee7d354c55d4c0f35a52da0e674f92d73743fbd2386b3ee6fe3223cf701",
+      "bytes": 2081
+    },
+    {
+      "path": "src/node/server.ts",
+      "sha256": "9dbb20dbf929a43b2cf193b400dac7bf56157bd01e43ee46bbb141e748f70b65",
+      "bytes": 8597
+    },
+    {
+      "path": "src/viewer/app.ts",
+      "sha256": "369ccef68e14f4f9ca97effcf00cf5c6de98025b095d5e40814aed8f218887e8",
+      "bytes": 19008
+    },
+    {
+      "path": "src/viewer/index.html",
+      "sha256": "36ad9db084e224abd93540982fb7dafede3e27b4448a76cbc745678294bdab23",
+      "bytes": 7460
+    },
+    {
+      "path": "types/pxl.d.ts",
+      "sha256": "c660ef9fcb6982e98170df856beeed4cd6e95c7406a1515409ff74377ffd894e",
+      "bytes": 8757
+    }
+  ]
+}

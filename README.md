@@ -581,3 +581,5 @@ project's evidence standards.
 **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE).
 
 Copyright (C) 2026 Halil Emre.
+
+- [DESIGN.md](DESIGN.md) — Görsel tasarım sistemi ve bileşen spesifikasyonu

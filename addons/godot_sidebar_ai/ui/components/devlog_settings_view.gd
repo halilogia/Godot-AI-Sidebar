@@ -2,9 +2,8 @@
 extends VBoxContainer
 class_name AISidebarDevlogSettingsView
 
-## Ayarlar → Devlog: sürüm etiketi (git tag v...) atılınca oyunun devlog klibini kendiliğinden çeken git kancasını açar /
-## kapatır. Durum config'te değil kancanın kendisinde tutulur (projenin .git/hooks klasörü), böylece sayfa her zaman
-## gerçeği gösterir. Kanca, projenin tools/devlog/clips.json manifestindeki yeni özellik kliplerini çeker.
+## Ayarlar → Devlog: sürüm etiketi (git tag v...) atılınca devlog klibini otomatik çeken git kancası
+## ve oyun kayıtlarına (res://recordings / Devlog) hızlı erişim.
 
 const AISidebarI18n = preload("res://addons/godot_sidebar_ai/core/i18n/i18n.gd")
 const AISidebarTheme = preload("res://addons/godot_sidebar_ai/ui/theme/sidebar_theme.gd")
@@ -15,23 +14,39 @@ const GameCapture = preload("res://addons/godot_sidebar_ai/core/capture/game_cap
 var _badge: Label
 var _enable: CheckBox
 var _note: Label
+var _last_label: Label
+var _last_btn: Button
+var _last_path: String = ""
 var _loading := false
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", AISidebarTheme.px(AISidebarTheme.SPACE_MD))
 
+	# 1. Otomatik Devlog Kartı
 	_badge = AISidebarSettingsUi.badge("", AISidebarThemeBuilder.TONE_MUTED)
-	var card := AISidebarSettingsUi.card(self, AISidebarI18n.get_text("devlog_settings_title"), AISidebarI18n.get_text("devlog_settings_hint"), _badge)
+	var auto_card := AISidebarSettingsUi.card(self, AISidebarI18n.get_text("devlog_settings_title"), "", _badge)
 	_enable = CheckBox.new()
 	_enable.text = AISidebarI18n.get_text("devlog_settings_enable")
 	_enable.toggled.connect(_on_toggled)
-	card.add_child(_enable)
+	auto_card.add_child(_enable)
 	_note = AISidebarSettingsUi.status_label()
-	card.add_child(_note)
+	auto_card.add_child(_note)
 
-	var how := AISidebarSettingsUi.card(self, AISidebarI18n.get_text("devlog_settings_how_title"), AISidebarI18n.get_text("devlog_settings_how"))
-	how.add_child(AISidebarSettingsUi.hint_label(AISidebarI18n.get_text("devlog_settings_where")))
+	# 2. Kayıtlar Klasörleri ve Son Kayıt Kartı
+	var rec_card := AISidebarSettingsUi.card(self, AISidebarI18n.get_text("devlog_recordings_title"))
+	var btn_row := AISidebarSettingsUi.row(rec_card)
+	var btn_recordings := AISidebarSettingsUi.button(AISidebarI18n.get_text("devlog_btn_recordings_dir"), GameCapture.open_recordings_dir)
+	var btn_devlog := AISidebarSettingsUi.button(AISidebarI18n.get_text("devlog_btn_devlog_dir"), GameCapture.open_devlog_dir)
+	btn_row.add_child(btn_recordings)
+	btn_row.add_child(btn_devlog)
+
+	var last_row := AISidebarSettingsUi.row(rec_card)
+	_last_label = AISidebarSettingsUi.hint_label("")
+	_last_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	last_row.add_child(_last_label)
+	_last_btn = AISidebarSettingsUi.button(AISidebarI18n.get_text("devlog_btn_show_file"), _on_show_last_recording)
+	last_row.add_child(_last_btn)
 
 func refresh() -> void:
 	_loading = true
@@ -39,6 +54,20 @@ func refresh() -> void:
 	_loading = false
 	_update_badge()
 	AISidebarSettingsUi.set_status(_note, "")
+	_refresh_last_recording()
+
+func _refresh_last_recording() -> void:
+	_last_path = GameCapture.get_last_recording()
+	if _last_path.is_empty():
+		_last_label.text = AISidebarI18n.get_text("devlog_no_recordings")
+		_last_btn.visible = false
+	else:
+		_last_label.text = AISidebarI18n.get_text("devlog_last_recording", {"name": _last_path.get_file()})
+		_last_btn.visible = true
+
+func _on_show_last_recording() -> void:
+	if not _last_path.is_empty():
+		OS.shell_show_in_file_manager(_last_path)
 
 func _update_badge() -> void:
 	if _enable.button_pressed:
