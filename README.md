@@ -484,6 +484,37 @@ The full breakdown — every layer, every class, and the complete file tree — 
 
 ---
 
+## Tech Stack
+
+- **Engine & Language:** Godot 4.7+ (`Forward Plus`), GDScript (strict headless `preload()` pattern)
+- **Editor & Runtime APIs:** `EditorPlugin`, `EditorUndoRedoManager`, `EditorDebuggerPlugin`, `EditorInterface`, `HTTPClient` (SSE streaming)
+- **LLM & Agent Protocols:** OpenAI-compatible Chat Completions (SSE + native tool calling), Antigravity CLI (`agy`), local HTTP MCP bridge (`2026-07-28` + `2025-03-26`–`2025-11-25`)
+- **Testing & Verification:** Headless GDScript static typecheck (`typecheck.ps1`) and unit/integration runner (`verify.ps1`, `tests/test_runner.gd`)
+
+## Project Structure
+
+```text
+Godot-AI-Sidebar/
+├── addons/godot_sidebar_ai/
+│   ├── plugin.cfg          # Godot plugin manifest (v3.1.0)
+│   ├── plugin.gd           # EditorPlugin entrypoint & dock/debugger registration
+│   ├── core/               # Agent runner, context, tools, mutations, runtime bridge, MCP, providers
+│   ├── ui/                 # Chat dock, approval/clarification/plan cards, theme
+│   ├── commands/           # Built-in slash command definitions
+│   ├── skills/             # Built-in Godot 4 workflow skills (SKILL.md)
+│   ├── rules/              # Standing instruction templates
+│   ├── i18n/               # English & Turkish UI translations
+│   └── assets/             # Icons and UI assets
+├── docs/                   # User guides (EN/TR), development workflow, and rendered screenshots
+├── tests/                  # Headless unit and live integration test suites
+├── tools/                  # Screenshot generator (readme_shots.gd) and helper scripts
+├── typecheck.ps1           # Static GDScript compile & scene-load validator
+├── verify.ps1              # One-command typecheck + full headless test suite
+└── project.godot           # Godot 4.7 project configuration
+```
+
+---
+
 ## Testing
 
 The plugin has a headless test suite and a static compile validator. Both run
