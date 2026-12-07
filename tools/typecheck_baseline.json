@@ -113,11 +113,6 @@
     "unsafe_method_access": 3,
     "unsafe_call_argument": 7
   },
-  "core/runtime/runtime_observer.gd": {
-    "untyped_declaration": 12,
-    "unsafe_method_access": 5,
-    "unsafe_call_argument": 2
-  },
   "core/runtime/source_mapper.gd": {
     "untyped_declaration": 30,
     "unsafe_call_argument": 11
@@ -130,11 +125,6 @@
     "untyped_declaration": 21,
     "unsafe_method_access": 3,
     "unsafe_call_argument": 6
-  },
-  "core/state/context_collector.gd": {
-    "untyped_declaration": 3,
-    "unsafe_method_access": 3,
-    "unsafe_call_argument": 2
   },
   "core/state/diagnosis_context.gd": {
     "untyped_declaration": 1

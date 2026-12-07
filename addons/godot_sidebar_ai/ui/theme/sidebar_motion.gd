@@ -63,6 +63,8 @@ static func _on_child_entered(n: Node) -> void:
 ## Yerleşim oturduktan sonra (iki kare) bölümü en yakın ScrollContainer içinde görünür yapar.
 ## Kaydırmadır, hareket değil: yerleşimi değiştirmez, yalnız kaydırma konumunu.
 static func _bring_into_view(section: Control) -> void:
+	if not section.is_inside_tree():
+		return
 	var tree := section.get_tree()
 	if tree == null:
 		return

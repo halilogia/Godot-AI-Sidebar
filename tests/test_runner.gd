@@ -129,6 +129,7 @@ const TestApiTools = preload("res://tests/test_api_tools.gd")
 const TestNotifier = preload("res://tests/test_notifier.gd")
 const TestEditorScreenshot = preload("res://tests/test_editor_screenshot.gd")
 const TestConfigSafety = preload("res://tests/test_config_safety.gd")
+const TestHeadlessTestRunner = preload("res://tests/test_headless_test_runner.gd")
 
 ## Test izolasyonu: testler geliştiricinin kişisel ayar dosyalarını (config.json ve yedekleri:
 ## .bak / .corrupt / .tmp) görmez; CI'daki gibi ayarsız (varsayılanlar: MANUAL, TR) koşar. Dosyalar koşu
@@ -329,7 +330,8 @@ func _run_all() -> void:
 		TestReasoningUI,
 		TestExportCoverage,
 		TestTypecheckGuard,
-		TestCompletionIntegrity
+		TestCompletionIntegrity,
+		TestHeadlessTestRunner
 	]
 	
 	var total_passed = 0

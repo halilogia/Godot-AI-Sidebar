@@ -279,7 +279,11 @@ static func execute_async(tool_name: String, args: Dictionary) -> Dictionary:
 			return execute(tool_name, args)
 
 static func _get_project_files(args: Dictionary) -> Dictionary:
-	var sub_path = AISidebarPathPolicy.normalize_path(args.get("sub_path", "res://"))
+	var raw_sub_path := str(args.get("sub_path", "res://"))
+	var safe_check: Dictionary = AISidebarPathPolicy.is_safe_to_read(raw_sub_path)
+	if not safe_check["safe"]:
+		return AISidebarToolResult.err("PERMISSION_DENIED", safe_check["reason"])
+	var sub_path := str(safe_check["path"])
 	var filter = args.get("extension_filter", "").to_lower()
 	
 	var files: Array = []

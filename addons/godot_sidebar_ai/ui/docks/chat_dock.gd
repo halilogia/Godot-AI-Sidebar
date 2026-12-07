@@ -126,11 +126,13 @@ func _exit_tree() -> void:
 		agent_host.stop_provider_process()
 
 func _notification(what: int) -> void:
-	# InputArea yoksa kuyruk paneli ağaca hiç eklenmez; sahipsiz kalmasın.
+	# InputArea yoksa kuyruk paneli, hedef şeridi ve bağlam göstergesi ağaca hiç eklenmez; sahipsiz kalmasın.
 	if what == NOTIFICATION_PREDELETE and is_instance_valid(queue_panel) and queue_panel.get_parent() == null:
 		queue_panel.free()
 	if what == NOTIFICATION_PREDELETE and is_instance_valid(goal_banner) and goal_banner.get_parent() == null:
 		goal_banner.free()
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(context_meter) and context_meter.get_parent() == null:
+		context_meter.free()
 
 ## Provider'ı config'e göre yeniden kurdurur; eski provider'dan kalan hazırlık durumu sıfırlanır.
 ## Çalışan görev önce kullanıcı adına durdurulur (Paused; "devam et" ile yeni provider'da sürer):

@@ -139,6 +139,11 @@ static func requires_user_approval(tool_name: String, args: Dictionary = {}, mod
 			return false
 		return cfg.get("require_overwrite_approval", true)
 
+	# Headless test keşfi salt okunurdur; çalıştırma (run) WRITE riskiyle değerlendirilir.
+	if tool_name == "run_headless_tests":
+		if str(args.get("action", "")) == "discover":
+			return false
+
 	if tool_name == "write_files":
 		var files_arr = args.get("files", [])
 		for f_item in files_arr:
@@ -173,7 +178,7 @@ static func _init_default_risks() -> void:
 		"play_game", "stop_game", "restart_game", "send_input",
 		"create_character_scene", "create_enemy_scene", "create_ui_hud",
 		"create_interactable", "setup_camera_follow", "manage_project_settings",
-		"scaffold_ui_theme", "scaffold_ui_component", "capture_ui_preview"
+		"scaffold_ui_theme", "scaffold_ui_component", "capture_ui_preview", "run_headless_tests"
 	]
 	for t in write_tools:
 		_tool_risk_registry[t] = RiskLevel.WRITE

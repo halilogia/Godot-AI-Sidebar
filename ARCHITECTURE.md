@@ -62,7 +62,6 @@ graph TD
     subgraph Runtime ["🐞 Runtime Inspection (core/runtime/)"]
         DebuggerPlugin["debugger_plugin.gd (EditorDebuggerPlugin)"]
         RuntimeBridge["runtime_bridge.gd (Game-side Autoload)"]
-        RuntimeObserver["runtime_observer.gd"]
         SourceMapper["source_mapper.gd (Stack-trace Mapping)"]
     end
 
@@ -73,7 +72,7 @@ graph TD
         NetworkManager["network_manager.gd (HTTPClient & Socket Recovery)"]
         SSEParser["sse_parser.gd"]
         Config["api_config.gd (Persistence)"]
-        EditorSnapshot["editor_state_snapshot.gd / context_collector.gd (Grounding)"]
+        EditorSnapshot["editor_state_snapshot.gd (Grounding)"]
     end
 
     ChatDock --> Controllers
@@ -200,11 +199,15 @@ AgentRunner sinyallerini presenter'lar dinler; görev akışını controller'lar
 * **[`i18n.gd`](addons/godot_sidebar_ai/core/i18n/i18n.gd):** TR / EN çevirisi: `get_text(key, params)` (config'teki dil), `translate(lang, key, params)` (config'e dokunmaz), `get_keys(lang)`. Metinler [`i18n/tr.json`](addons/godot_sidebar_ai/i18n/tr.json) ve [`i18n/en.json`](addons/godot_sidebar_ai/i18n/en.json) kaynak dosyalarındadır; ilk kullanımda okunup önbelleğe alınır. Denetimler: `tests/test_i18n.gd`.
 
 ### 3. 🛠️ Domain Katmanı (`core/tools/`, `core/mutations/`, `core/security/`, `core/verification/`)
+* **[`scene_tools.gd`](addons/godot_sidebar_ai/core/tools/primitive/scene_tools.gd):** İlkel sahne ve düğüm (Node) araçları (dosya-öncelikli okuma + `EditorMutationService` ile geri alınabilir sahne düzenlemeleri).
 * **[`script_tools.gd`](addons/godot_sidebar_ai/core/tools/primitive/script_tools.gd):** Cerrahi kod düzenleme (`replace_file_content`), toplu dosya yazma (`write_files`) ve silme (`delete_file`).
+* **[`editor_tools.gd`](addons/godot_sidebar_ai/core/tools/primitive/editor_tools.gd):** İlkel editör, proje ve çalışma zamanı (Runtime Debugger) araçları.
+* **[`game_intent_tools.gd`](addons/godot_sidebar_ai/core/tools/intent/game_intent_tools.gd):** Yüksek seviyeli oyun üretim araçları (Intent-Based Composite Tools); tek komutla çalışan çok adımlı Godot işlemlerini kapsüller.
 * **[`editor_mutation_service.gd`](addons/godot_sidebar_ai/core/mutations/editor_mutation_service.gd):** Düğüm ekleme/silme ve özellik değişikliklerini `EditorUndoRedoManager`'a kaydeder.
 * **[`api_tools.gd`](addons/godot_sidebar_ai/core/tools/primitive/api_tools.gd):** `get_godot_class_info` (`AISidebarApiTools`): çalışan motorun gerçek API'si ClassDB'den (miras zinciri, tipli yöntem imzaları, özellikler, sinyaller, enum'lu sabitler). Varsayılan yalnız sınıfın kendi üyeleri (`include_inherited`), `filter` ile daraltma, liste başına en çok 150; bilinmeyen adda en benzer beş sınıf, projedeki `class_name` ise `read_script`'e yönlendirme. Web yerine motorun kendisi kaynak: model internetteki eski sürüm dokümanına değil, kurulu sürüme bakar. Salt okuma; sidebar, plan aşaması ve MCP köprüsünde açık.
 * **[`blender_tools.gd`](addons/godot_sidebar_ai/core/tools/primitive/blender_tools.gd):** `blender_tools` (Blender Copilot araç listesi / bir aracın şeması, salt okunur) ve `blender_call` (bir Blender aracını çalıştırır; `export_gltf` sonucundaki `.glb` `res://assets/blender/` altına kopyalanır ve `godot_path` döner). İkisi de yalnız Ayarlar → Blender'da köprü açıksa sunulur; Blender'ın araçları burada çoğaltılmaz (iki genel araç, şemalar `blender_tools` ile istenince okunur).
 * **[`project_settings_tools.gd`](addons/godot_sidebar_ai/core/tools/primitive/project_settings_tools.gd):** `manage_project_settings` (`AISidebarProjectSettingsTools`): ana sahne ve diğer ayarlar (`get` / `set`), input action ve autoload ekleme / kaldırma; `project.godot` dosya olarak yazılamadığı için Godot'nun `ProjectSettings` API'siyle, kaydetmeden önce `user://ai_sidebar_backups/`'a yedekleyerek. Eklenti kaydı (`editor_plugins`) ve runtime köprüsü autoload'u korunur; Manuel modda değişiklik onay ister (`get` hariç).
+* **[`test_runner_tools.gd`](addons/godot_sidebar_ai/core/tools/primitive/test_runner_tools.gd):** `run_headless_tests` (`AISidebarTestRunnerTools`): projedeki `tests/run_tests.gd`, `tests/**/test_*.gd` ve `tools/verify_*.gd` betiklerini keşfeder (`discover`, salt okuma) ve `AISidebarPathPolicy` ile doğrulanan `res://` `.gd` betiklerini zaman aşımıyla `--headless` çalıştırıp (`run`) yapılandırılmış PASS/FAIL sayıları ve hata satırlarını döner.
 * **[`project_validator.gd`](addons/godot_sidebar_ai/core/verification/project_validator.gd):** `validate_project` aracı (`AISidebarProjectValidator`): projedeki her GDScript gerçek yolu ve proje bağlamıyla (`class_name`, `preload`, tipler) `ResourceLoader.CACHE_MODE_IGNORE` ile derlenir (editör önbelleği değişmez); Godot'nun loga yazdığı derleme hataları bir `Logger` ile dosya / satır / mesaj olarak yakalanır. Sahne ve kaynakların bağımlılıkları var mı bakılır. Sonuçta `scope`, `engine`, `duration_ms`. Eklentinin kendi klasörü, gizli ve `.gdignore`'lu klasörler atlanır; betik çalıştırılmaz. Sidebar ajanında ve MCP köprüsünde açık (salt okuma).
 * **[`verification_pipeline.gd`](addons/godot_sidebar_ai/core/verification/verification_pipeline.gd):** Diske yazılmadan önce GDScript sözdizimini derleme motoruyla doğrular; uzantıya göre doğrulayıcı kayıt defteri, toplu yazım sırası, düğüm / görsel doğrulama.
 * **[`tscn_validator.gd`](addons/godot_sidebar_ai/core/verification/tscn_validator.gd):** TSCN/TRES yapısal doğrulayıcısı (başlık, bölüm sırası, kaynak id tekrarı, ext_resource yolu, ExtResource/SubResource referansları); pipeline kayıt defterine `tscn` / `tres` için bağlıdır.
@@ -260,7 +263,6 @@ graph LR
 * **Oyun hata dinleyicisi (`runtime_bridge.gd` içinde `ErrorSink`):** Oyun süreci `godot.log` dosyasını kilitler (çalışırken editör okuyamaz); bu yüzden köprü kendi `Logger`'ını kaydeder, betik / motor hatalarını tutar (uyarılar hariç, en çok 100). `get_runtime_errors` bunları günlük gözlemine ekler; `send_input` / `wait_for_runtime` yanıtı eylem sırasında çıkan yeni hataları `new_runtime_errors` olarak taşır. `play_game`, oyunun hata molalarını yoksayması için `set_ignore_error_breaks` gönderir (hata oyunu hata ayıklayıcıda dondurmaz).
 * **[`runtime_probe.gd`](addons/godot_sidebar_ai/core/runtime/runtime_probe.gd):** Oyun tarafında `wait_for_runtime` koşulu: düğüm özelliği (iç içe `position.y`, script değişkeni) `==`, `!=`, `>`, `>=`, `<`, `<=`, `exists`, `not_exists`, `contains` ile karşılaştırılır ve koşul sağlanana ya da süre dolana kadar oyunun içinde yoklanır (her yoklama için editöre gidip gelinmez). `timeout_ms` 0 anlık doğrulamadır (`ASSERTION_PASSED` / `ASSERTION_FAILED`).
 * **[`runtime_input_tools.gd`](addons/godot_sidebar_ai/core/tools/primitive/runtime_input_tools.gd):** `send_input` aracı (editör tarafı): argüman doğrulama, oyun ve debugger hazırlık kontrolü, debugger sorgusu. Oyun kontrolüdür: yazıcı kilidine tabi değil, köprüde (MCP) açık.
-* **[`runtime_observer.gd`](addons/godot_sidebar_ai/core/runtime/runtime_observer.gd):** Çalışma zamanı hatalarını gözlemler ve `RuntimeObservation` modeline dönüştürür.
 * **[`source_mapper.gd`](addons/godot_sidebar_ai/core/runtime/source_mapper.gd):** Stack trace girdilerini projedeki gerçek kaynak dosya ve satırlara eşler; self-healing döngüsünün doğru scripti bulmasını sağlar.
 
 ### 5. 🌐 Infrastructure Katmanı (`core/network/`, `core/providers/`, `core/state/`)
@@ -269,7 +271,7 @@ graph LR
 * **[`agy_cli_provider.gd`](addons/godot_sidebar_ai/core/providers/agy_cli_provider.gd):** Resmi Google Antigravity CLI'ını (`agy`) kalıcı alt süreç olarak çalıştırır; çift yönlü NDJSON akışıyla HTTP katmanı olmadan doğrudan oturum açar. Görsel (Vision) girdisini desteklemez.
 * **[`agy_login.gd`](addons/godot_sidebar_ai/core/providers/agy_login.gd):** AGY için Google hesabı girişi yardımcısı. agy'nin `login` alt komutu olmadığından girişi agy'nin kendi konsol penceresinde başlatır (tarayıcıda OAuth) ve `--print` ile en küçük istekle doğrular; sonuç sınıflandırması (`classify`) saf mantıktır. Kimlik bilgisi okumaz, saklamaz, loglamaz. Ayarlar → Sağlayıcı'da "Google ile giriş yap" ve "Girişi doğrula" düğmelerine bağlıdır.
 * **[`diagnosis_context.gd`](addons/godot_sidebar_ai/core/state/diagnosis_context.gd):** Editör durumu, runtime logları, görsel gözlem ve son değişiklikleri birleştirerek teşhis bağlamı kurar.
-* **[`editor_state_snapshot.gd`](addons/godot_sidebar_ai/core/state/editor_state_snapshot.gd) / [`context_collector.gd`](addons/godot_sidebar_ai/core/state/context_collector.gd):** Aktif sahne, seçili düğüm ve açık script gibi editör durumunu toplayıp prompt bağlamına (grounding) ekler.
+* **[`editor_state_snapshot.gd`](addons/godot_sidebar_ai/core/state/editor_state_snapshot.gd):** Aktif sahne, seçili düğüm ve açık script gibi editör durumunu toplayıp prompt bağlamına (grounding) ekler.
 
 ### 6. 🔌 Dış Ajan Köprüsü (`core/bridge/`, v3.0)
 
@@ -324,6 +326,7 @@ Claude Code / Cursor / Codex  ──MCP Streamable HTTP (POST /mcp, Bearer token
 * **[`settings_catalog.gd`](addons/godot_sidebar_ai/core/config/settings_catalog.gd):** `config.json`'daki her kullanıcı ayarının arayüzde nerede düzenlendiği (`UI_KEYS`) ve sistemin tuttuğu anahtarlar (`INTERNAL_KEYS`). `tests/test_settings_coverage.gd` arayüzsüz ya da ölü ayarı kırmızı yapar (`AGENTS.md` §3.8).
 * **[`blender_settings_view.gd`](addons/godot_sidebar_ai/ui/components/blender_settings_view.gd):** Ayarlar → Blender sayfası: aç / kapa, köprü adresi ve token (maskeli), bağlantıyı dene; değişiklikler hemen `config.json`'a yazılır.
 * **[`mcp_settings_view.gd`](addons/godot_sidebar_ai/ui/components/mcp_settings_view.gd):** Ayarlar → Dış Ajan (MCP) sayfası: köprü durumu, aç / kapa, Claude Code bağlantı komutunu panoya kopyalama (token arayüzde maskeli). `/mcp` komutuyla aynı kontrol yüzeyini (`mcp_bridge_control.gd`: `enable`, `disable`, `masked_claude_add_command`) kullanır; özellikler önce arayüzden erişilebilir, slash komutu kısayoldur.
+* **[`commands/`](addons/godot_sidebar_ai/commands/godot-connect.md) & [`rules/`](addons/godot_sidebar_ai/rules/godot-capture-boundary.md):** Eklenti paketindeki yardımcı slash komut şablonları (`godot-connect.md`: Claude Code'u MCP köprüsüne bağlama) ve varsayılan kural dosyaları (`godot-capture-boundary.md`: oyun projelerini ekran/video kayıt araçlarından temiz tutma sınırı).
 
 **Akış:** `AgentContext.get_messages_for_api` her turda editör zemin mesajına kuralları (global → proje) ve açık skill kataloğunu ekler. Model uygun skill'i `activate_skill` ile yükler; kullanıcı `/skill ad istek` ya da mesaj içinde `@skill:ad` ile kendisi başlatabilir, `@rules` ile kuralları o istekte öne çıkarır, `/learn [--global] [kural]` ile yeni kural kaydettirir (onaylı `add_rule`). `activate_skill` sonuçları `ContextCompactor`'da özetlenmez (kalıcı yönerge). Yerleşik skill'ler: `godot-feature-development`, `godot-scene-authoring`, `godot-debug-and-repair`, `godot-runtime-verification`, `godot-refactor`, `godot-headless-ci`, `godot-blender-assets`, `godot-animation`, `godot-shaders`, `godot-tilemap-levels`.
 

@@ -9,6 +9,11 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
 ## [Unreleased]
 
+- **Eklenti denetimi, `run_headless_tests` aracı ve ölü kod temizliği:**
+  - `addons/godot_sidebar_ai/core/tools/primitive/test_runner_tools.gd` (`run_headless_tests`) eklendi, `tool_manager.gd` ve `permission_policy.gd` (`discover` otomatik onaylı, `run` onaylı) ile bağlandı ve `tests/test_headless_test_runner.gd` eklendi.
+  - `capture_shot.gd` içindeki oyun-özel kodlar kaldırıldı; `debugger_plugin.gd` statik tip uyarıları düzeltildi; `sidebar_motion.gd` içine `is_inside_tree()` koruması, `editor_tools.gd` içine `AISidebarPathPolicy.is_safe_to_read()` denetimi, `chat_dock.gd` ve `settings_dialog.gd` içine düğüm temizliği eklendi; `plugin.cfg` dock açıklaması (`right dock panel`) düzeltildi.
+  - Kullanılmayan `runtime_observer.gd`, `context_collector.gd`, `ui/icons/` (12 dosya), yetim `.uid`/`.import` dosyaları ve 21 kullanılmayan i18n anahtarı kaldırıldı; `ARCHITECTURE.md`, `tools/typecheck_baseline.json` ve `tests/test_i18n.gd` güncellendi (`.\verify.ps1` exit 0, 129 suite, 958 assertion).
+
 - **`tools/game_shot.gd` sahne seçimi:** İsteğe bağlı 5. argüman (`res://...tscn`) ana sahne yerine o sahneyi açıp çeker. Paralel çalışan ajanlar kendi özelliklerinin demo sahnesini `project.godot`'a dokunmadan görüntüleyebilir. Argümansız davranış değişmedi.
 
 - **`tools/game_playtest.gd` yutulan tuş:** `screenshot` adımından hemen sonraki `press`/`hold`/`key` kaybolmuyor. `frame_post_draw`'dan dönen eşyordam tuşu, düğümlerin `_process`'i bittikten sonra basıyordu. Bu yüzden `is_action_just_pressed` onu hiç görmüyordu ve senaryo bir adım kayıyordu. Girdi adımları artık `process_frame` ile kare başına hizalanır.

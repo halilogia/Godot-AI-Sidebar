@@ -52,7 +52,7 @@ func apply_run_options(session: EditorDebuggerSession) -> void:
 
 ## Capture eşleşmesi (prefix-toleranslı): editör tam mesaj da geçse önek de geçse yakalar.
 static func matches_capture(capture: String) -> bool:
-	var c = str(capture).strip_edges()
+	var c: String = str(capture).strip_edges()
 	return c == "godot_ai" or c.begins_with("godot_ai:")
 
 func _has_capture(capture: String) -> bool:
@@ -62,17 +62,18 @@ func _has_capture(capture: String) -> bool:
 static func route_response(pending: Dictionary, message: String, data: Array) -> Dictionary:
 	if str(message).strip_edges() != "godot_ai:response":
 		return {"handled": false, "req_id": "", "payload": {}}
-	var req_id = str(data[0]) if data.size() > 0 else ""
-	var payload = data[1] if data.size() > 1 and data[1] is Dictionary else {}
+	var req_id: String = str(data[0]) if data.size() > 0 else ""
+	var payload: Dictionary = data[1] if data.size() > 1 and data[1] is Dictionary else {}
 	if pending.has(req_id):
 		(pending[req_id] as Dictionary)["completed"] = true
 		(pending[req_id] as Dictionary)["payload"] = payload
 	return {"handled": true, "req_id": req_id, "payload": payload}
 
 func _capture(message: String, data: Array, _session_id: int) -> bool:
-	var routed = route_response(_pending_requests, message, data)
-	if bool(routed.get("handled", false)):
-		response_received.emit(str(routed.get("req_id", "")), routed.get("payload", {}))
+	var routed: Dictionary = route_response(_pending_requests, message, data)
+	if routed.get("handled", false) == true:
+		var resp_payload: Dictionary = routed.get("payload", {})
+		response_received.emit(str(routed.get("req_id", "")), resp_payload)
 		return true
 	return false
 
@@ -99,20 +100,20 @@ func query_async(command: String, args: Array = [], timeout_sec: float = 3.0) ->
 		return {"success": false, "error": "NO_ACTIVE_SESSION", "message": "Aktif bir oyun oturumu bulunamadı."}
 		
 	_req_counter += 1
-	var req_id = "req_" + str(Time.get_ticks_msec()) + "_" + str(_req_counter)
-	var req_entry = {
+	var req_id: String = "req_" + str(Time.get_ticks_msec()) + "_" + str(_req_counter)
+	var req_entry: Dictionary = {
 		"completed": false,
 		"payload": {}
 	}
 	_pending_requests[req_id] = req_entry
 	
-	var data_to_send = [req_id]
+	var data_to_send: Array = [req_id]
 	data_to_send.append_array(args)
 	print("[TIMING] %d | DBG_QUERY_SEND | cmd=%s req=%s" % [Time.get_ticks_msec(), command, req_id])
 	session.send_message("godot_ai:" + command, data_to_send)
 
-	var tree = Engine.get_main_loop() as SceneTree
-	var timer = tree.create_timer(timeout_sec) if tree else null
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var timer: SceneTreeTimer = tree.create_timer(timeout_sec) if tree else null
 
 	# Ana iş parçacığını dondurmadan, event-loop'un soket paketlerini işlemesine izin vererek bekle
 	while not req_entry["completed"]:
@@ -130,7 +131,7 @@ func query_async(command: String, args: Array = [], timeout_sec: float = 3.0) ->
 			return paused_result()
 		return timeout_result(timeout_sec)
 
-	var res = req_entry["payload"]
+	var res: Dictionary = req_entry["payload"]
 	_pending_requests.erase(req_id)
 	print("[TIMING] %d | DBG_QUERY_RESPONSE | cmd=%s req=%s" % [Time.get_ticks_msec(), command, req_id])
 	return res
@@ -145,18 +146,18 @@ static func timeout_result(timeout_sec: float) -> Dictionary:
 ## Ping-öncelikli sorgu: bridge canlılığını önce kanıtlar, sonra gerçek sorguyu gönderir.
 ## Session yok -> DEBUGGER_NOT_CONNECTED; ping yanıtsız -> BRIDGE_NOT_READY.
 func query_with_ready_check(command: String, args: Array = [], ping_timeout_sec: float = 1.0, query_timeout_sec: float = 3.0) -> Dictionary:
-	var session = get_active_session()
+	var session: EditorDebuggerSession = get_active_session()
 	if not session:
 		return {"success": false, "error": "DEBUGGER_NOT_CONNECTED", "message": "Aktif bir oyun oturumu bulunamadı."}
-	var ping = await query_async("ping", [], ping_timeout_sec)
-	var branch = ready_check_result(ping)
-	if not bool(branch.get("proceed", false)):
+	var ping: Dictionary = await query_async("ping", [], ping_timeout_sec)
+	var branch: Dictionary = ready_check_result(ping)
+	if branch.get("proceed", false) != true:
 		return branch["result"]
 	return await query_async(command, args, query_timeout_sec)
 
 ## Ping -> devam kararı (pure; session gerektirmez).
 static func ready_check_result(ping: Dictionary) -> Dictionary:
-	if ping is Dictionary and bool(ping.get("success", false)):
+	if ping is Dictionary and ping.get("success", false) == true:
 		return {"proceed": true, "result": {}}
 	return {"proceed": false, "result": {"success": false, "error": "BRIDGE_NOT_READY", "message": "Runtime bridge hazır değil (ping yanıtsız). Oyun yeni başladıysa bir saniye sonra tekrar deneyin."}}
 
@@ -179,7 +180,7 @@ static func _on_session_stopped() -> void:
 	f.close()
 
 	var t := Time.get_datetime_dict_from_system()
-	var stamp := "%04d%02d%02d_%02d%02d%02d" % [int(t["year"]), int(t["month"]), int(t["day"]), int(t["hour"]), int(t["minute"]), int(t["second"])]
+	var stamp := "%04d%02d%02d_%02d%02d%02d" % [t["year"], t["month"], t["day"], t["hour"], t["minute"], t["second"]]
 	var dir: String = avi_path.get_base_dir()
 	var mp4_name := "gameplay_%s.mp4" % stamp
 	var mp4_path: String = dir.path_join(mp4_name)

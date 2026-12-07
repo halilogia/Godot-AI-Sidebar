@@ -77,7 +77,7 @@ static func run() -> Dictionary:
 	trace.append(["en", "__missing__", AISidebarI18n.translate("en", "__missing__")])
 	trace.append(["tr", "status_executing", AISidebarI18n.translate("tr", "status_executing", {"step": 2, "max": 5})])
 	var digest = JSON.stringify(trace).md5_text()
-	var golden = "bb17131c55c4573e9e19c98630048777"
+	var golden = "146dc1ff1c86210c0bcc29c89ba55b2b"
 	if trace.size() > 100 and digest == golden:
 		passed += 1
 	else:

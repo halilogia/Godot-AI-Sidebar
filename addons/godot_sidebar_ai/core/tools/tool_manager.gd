@@ -25,6 +25,7 @@ const AISidebarGoalTools = preload("res://addons/godot_sidebar_ai/core/tools/pri
 const AISidebarApiTools = preload("res://addons/godot_sidebar_ai/core/tools/primitive/api_tools.gd")
 const AISidebarProjectSettingsTools = preload("res://addons/godot_sidebar_ai/core/tools/primitive/project_settings_tools.gd")
 const AISidebarBlenderTools = preload("res://addons/godot_sidebar_ai/core/tools/primitive/blender_tools.gd")
+const AISidebarTestRunnerTools = preload("res://addons/godot_sidebar_ai/core/tools/primitive/test_runner_tools.gd")
 
 ## Tüm mevcut araç şemalarını döner (Full Schema Catalog)
 static func get_all_schemas() -> Array:
@@ -108,6 +109,7 @@ static func get_all_schemas() -> Array:
 	schemas.append_array(AISidebarSkillTools.get_schemas())
 	# Blender köprüsü: Ayarlar → Blender kapalıysa blender_tools / blender_call hiç sunulmaz.
 	schemas.append_array(AISidebarBlenderTools.get_schemas())
+	schemas.append_array(AISidebarTestRunnerTools.get_schemas())
 
 	return schemas
 
@@ -287,6 +289,12 @@ static func get_relevant_schemas(context_text: String, explicitly_unlocked: Arra
 	if AISidebarGoalTools.TOOL_NAME in text:
 		active_tool_names[AISidebarGoalTools.TOOL_NAME] = true
 
+	# Headless test keşfi ve çalıştırma: test / doğrulama / debug bağlamlarında sunulur.
+	for kw: String in ["test", "headless", "verify", "doğrula", "suite", "run_tests", "run_headless_tests", "debug"]:
+		if kw in text:
+			active_tool_names[AISidebarTestRunnerTools.TOOL_NAME] = true
+			break
+
 	# 4. Hiçbir kategori eşleşmediyse varsayılan temel araç kümesini sun
 	if not has_script_intent and not has_scene_intent and not has_runtime_intent and not has_vision_intent:
 		var default_tools = [
@@ -385,6 +393,8 @@ static func execute_tool(tool_name: String, args: Dictionary, is_user_approved: 
 		return AISidebarApiTools.execute(tool_name, args)
 	if tool_name == AISidebarProjectSettingsTools.TOOL_NAME:
 		return AISidebarProjectSettingsTools.execute(tool_name, args)
+	if tool_name == AISidebarTestRunnerTools.TOOL_NAME:
+		return AISidebarTestRunnerTools.execute(tool_name, args)
 
 	# 6. Yüksek Seviyeli Intent Araçları
 	for s in AISidebarGameIntentTools.get_schemas():

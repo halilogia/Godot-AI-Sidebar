@@ -70,6 +70,8 @@ func _build() -> void:
 	theme = AISidebarSettingsUi.form_theme()
 	get_ok_button().theme_type_variation = AISidebarThemeBuilder.PRIMARY_BUTTON
 	if _root != null:
+		if _root.get_parent() == self:
+			remove_child(_root)
 		_root.queue_free()
 	_nav_buttons.clear()
 	_pages.clear()
