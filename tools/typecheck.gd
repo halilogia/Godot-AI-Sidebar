@@ -43,7 +43,8 @@ func _initialize() -> void:
 		var ok_load = script is GDScript
 		var ok_reload = false
 		if ok_load:
-			var err := (script as GDScript).reload()
+			# keep_state ile canlı class_name autoload'u aynı kaynak yolunda derle.
+			var err := (script as GDScript).reload(true)
 			# Autoload betiklerinin canlı örneği vardır, yerinde reload edilemez
 			# (GDScript önbelleği CACHE_MODE_IGNORE'da da aynı nesneyi verir):
 			# kaynağı yolsuz yeni bir GDScript'te derleyip onun hükmüne bak.
@@ -96,7 +97,7 @@ static func probe_parse(path: String) -> bool:
 	var script = load(path)
 	if not (script is GDScript):
 		return false
-	return (script as GDScript).reload() == OK
+	return (script as GDScript).reload(true) == OK
 
 func _collect_files(dir_path: String, gd_files: Array[String], tscn_files: Array[String]) -> void:
 	var dir = DirAccess.open(dir_path)

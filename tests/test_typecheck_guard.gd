@@ -17,6 +17,16 @@ static func run() -> Dictionary:
 	var failed = 0
 	var errors: Array = []
 
+	# Canlı class_name örneğini koruyarak aynı betiği derle.
+	var sample_path := "res://addons/godot_sidebar_ai/core/runtime/runtime_bridge.gd"
+	var live: Node = load(sample_path).new()
+	if TypecheckTool.probe_parse(sample_path) and live.get_script() == load(sample_path):
+		passed += 1
+	else:
+		failed += 1
+		errors.append("Live class_name reload failed.")
+	live.free()
+
 	# 1. Bilinen-sağlam dosya probu geçer (temiz repo -> PASS yönü)
 	if TypecheckTool.probe_parse("res://tests/test_type_parser.gd"):
 		passed += 1
