@@ -78,6 +78,18 @@ static func run() -> Dictionary:
 		failed += 1
 		errors.append("T1 (http parse/build) failed: " + str(parsed))
 
+	# 1b. Geçersiz Content-Length (sayısal değil, negatif, boş, sonekli) 400 döner
+	var bad_cl_alpha := AISidebarMcpHttp.parse_request("POST /mcp HTTP/1.1\r\nContent-Length: abc\r\n\r\n".to_utf8_buffer())
+	var bad_cl_neg := AISidebarMcpHttp.parse_request("POST /mcp HTTP/1.1\r\nContent-Length: -5\r\n\r\n".to_utf8_buffer())
+	var bad_cl_empty := AISidebarMcpHttp.parse_request("POST /mcp HTTP/1.1\r\nContent-Length: \r\n\r\n".to_utf8_buffer())
+	var bad_cl_suffix := AISidebarMcpHttp.parse_request("POST /mcp HTTP/1.1\r\nContent-Length: 12abc\r\n\r\n".to_utf8_buffer())
+	if bad_cl_alpha.get("error_status") == 400 and bad_cl_neg.get("error_status") == 400 \
+			and bad_cl_empty.get("error_status") == 400 and bad_cl_suffix.get("error_status") == 400:
+		passed += 1
+	else:
+		failed += 1
+		errors.append("T1b (invalid Content-Length) failed: alpha=%s neg=%s empty=%s suffix=%s" % [str(bad_cl_alpha), str(bad_cl_neg), str(bad_cl_empty), str(bad_cl_suffix)])
+
 	# 2. Protokol: initialize sürümü yansıtır, bildirim yanıtsız, bilinmeyen metot / geçersiz istek hata
 	var init := protocol.route(JSON.parse_string(_rpc("initialize", {"protocolVersion": "2099-01-01", "capabilities": {}, "clientInfo": {"name": "t"}})))
 	var init_default := protocol.route(JSON.parse_string(_rpc("initialize", {})))
@@ -228,6 +240,45 @@ static func run() -> Dictionary:
 		failed += 1
 		errors.append("T5 (loopback end-to-end) failed: port=%d statuses=%s call=%s" % [port, str(statuses), str(r_call["body"]).left(200)])
 	server.free()
+
+	# 5b. Yarım kalan istek (en az 1 byte gönderilmiş) zaman aşımına uğrar ve istemci atılır
+	var server2 := AISidebarMcpBridgeServer.new(protocol)
+	var port2 := 0
+	for p in [46574, 46575, 46576]:
+		if server2.start(p, TOKEN) == OK:
+			port2 = p
+			break
+	var partial_client := StreamPeerTCP.new()
+	var partial_accepted := false
+	var partial_timed_out := false
+	var partial_clients_after := -1
+	if port2 > 0:
+		partial_client.connect_to_host("127.0.0.1", port2)
+		var sent_partial := false
+		for _i in 200:
+			server2.poll()
+			partial_client.poll()
+			if partial_client.get_status() == StreamPeerTCP.STATUS_CONNECTED and not sent_partial:
+				partial_client.put_data("POST /mcp HTTP/1.1\r\nHost: x\r\n".to_utf8_buffer())
+				sent_partial = true
+			if sent_partial and server2._clients.size() == 1 and not server2._clients[0].buffer.is_empty():
+				partial_accepted = true
+				break
+			OS.delay_msec(5)
+		if partial_accepted:
+			server2._clients[0].since_msec = Time.get_ticks_msec() - AISidebarMcpBridgeServer.IDLE_TIMEOUT_MSEC - 1000
+			server2.poll()
+			partial_clients_after = server2._clients.size()
+			partial_timed_out = partial_clients_after == 0
+		partial_client.disconnect_from_host()
+	var max_clients_ok := AISidebarMcpBridgeServer.MAX_CLIENTS > 0
+	server2.stop()
+	server2.free()
+	if port2 > 0 and partial_accepted and partial_timed_out and max_clients_ok:
+		passed += 1
+	else:
+		failed += 1
+		errors.append("T5b (partial request timeout) failed: port=%d accepted=%s timed_out=%s clients=%d" % [port2, str(partial_accepted), str(partial_timed_out), partial_clients_after])
 
 	# 6. eval_gdscript (keyfi kod yürütme) hiçbir yoldan ulaşılamaz: şeması yok, izin listesinde
 	# yok, köprü reddeder, ToolManager (onaylı çağrıda bile) UNKNOWN_TOOL döner.

@@ -70,12 +70,21 @@ static func run() -> Dictionary:
 			all_bad_rejected = false
 			errors.append("Unsafe/non-.gd path accepted: " + bp)
 	var good_chk1: Dictionary = AISidebarTestRunnerTools.validate_script_path("res://tests/test_headless_test_runner.gd")
-	var good_chk2: Dictionary = AISidebarTestRunnerTools.validate_script_path("res://tools/verify_maps.gd")
+	var good_chk2: Dictionary = AISidebarTestRunnerTools.validate_script_path("res://tests/test_permission_enforcement.gd")
 	if all_bad_rejected and bool(good_chk1.get("valid", false)) and bool(good_chk2.get("valid", false)):
 		passed += 1
 	else:
 		failed += 1
 		errors.append("validate_script_path failed good/bad checks.")
+
+	# 2b. Discovery allowlist: listede olmayan res://foo.gd reddedilir
+	var not_listed_chk: Dictionary = AISidebarTestRunnerTools.validate_script_path("res://foo.gd")
+	var non_test_chk: Dictionary = AISidebarTestRunnerTools.validate_script_path("res://addons/godot_sidebar_ai/plugin.gd")
+	if not bool(not_listed_chk.get("valid", true)) and not bool(non_test_chk.get("valid", true)):
+		passed += 1
+	else:
+		failed += 1
+		errors.append("Discovery allowlist failed: foo=%s plugin=%s" % [not_listed_chk, non_test_chk])
 
 	# 3. clamp_timeout bounds
 	if (
@@ -112,6 +121,27 @@ static func run() -> Dictionary:
 	else:
 		failed += 1
 		errors.append("parse_test_output TESTS passed/failed failed: " + str(p2))
+
+	# 5b. parse_test_output: birden fazla özet satırında sonuncusu kazanır (Passed/Failed ve TESTS kv)
+	var out_multi := "[PASS] suite1\nPassed: 5, Failed: 0\n[FAIL] suite2 hata\nPassed: 2, Failed: 3"
+	var p_multi: Dictionary = AISidebarTestRunnerTools.parse_test_output(out_multi, 1)
+	var out_then_kv := "Passed: 9, Failed: 0\nTESTS passed=4 failed=1"
+	var p_then_kv: Dictionary = AISidebarTestRunnerTools.parse_test_output(out_then_kv, 1)
+	var out_kv_then_pf := "TESTS passed=9 failed=0\nPassed: 1, Failed: 2"
+	var p_kv_then_pf: Dictionary = AISidebarTestRunnerTools.parse_test_output(out_kv_then_pf, 1)
+	if (
+		not bool(p_multi.get("all_passed", true))
+		and int(p_multi.get("passed", 0)) == 2
+		and int(p_multi.get("failed", 0)) == 3
+		and int(p_then_kv.get("passed", 0)) == 4
+		and int(p_then_kv.get("failed", 0)) == 1
+		and int(p_kv_then_pf.get("passed", 0)) == 1
+		and int(p_kv_then_pf.get("failed", 0)) == 2
+	):
+		passed += 1
+	else:
+		failed += 1
+		errors.append("parse_test_output multiple summaries failed: multi=%s then_kv=%s kv_then_pf=%s" % [str(p_multi), str(p_then_kv), str(p_kv_then_pf)])
 
 	# 6. parse_test_output: COMPILE FAIL & SCRIPT ERROR & empty fail-closed
 	var p_compile: Dictionary = AISidebarTestRunnerTools.parse_test_output("COMPILE FAIL: res://a.gd:10", 1)
@@ -151,7 +181,8 @@ static func run() -> Dictionary:
 
 	if (
 		not discover_req_approval
-		and risk_level == AISidebarPermissionPolicy.RiskLevel.WRITE
+		and risk_level == AISidebarPermissionPolicy.RiskLevel.EXTERNAL_SENSITIVE
+		and AISidebarToolManager.is_async_tool("run_headless_tests")
 		and bool(exec_disc.get("success", false))
 		and not bool(exec_bad.get("success", true))
 		and exec_bad.get("error", {}).get("code", "") == "PERMISSION_DENIED"
@@ -162,5 +193,68 @@ static func run() -> Dictionary:
 	else:
 		failed += 1
 		errors.append("ToolManager/PermissionPolicy integration failed.")
+
+	# 7b. run_headless_tests 'run' requires approval in MANUAL and AUTO (discover stays unapproved)
+	var run_args: Dictionary = {"action": "run", "script_path": "res://x.gd"}
+	var run_manual: bool = AISidebarPermissionPolicy.requires_user_approval(
+		"run_headless_tests", run_args, AISidebarPermissionPolicy.AutoApproveMode.MANUAL
+	)
+	var run_auto: bool = AISidebarPermissionPolicy.requires_user_approval(
+		"run_headless_tests", run_args, AISidebarPermissionPolicy.AutoApproveMode.AUTO
+	)
+	var discover_manual: bool = AISidebarPermissionPolicy.requires_user_approval(
+		"run_headless_tests", {"action": "discover"}, AISidebarPermissionPolicy.AutoApproveMode.MANUAL
+	)
+	var discover_auto: bool = AISidebarPermissionPolicy.requires_user_approval(
+		"run_headless_tests", {"action": "discover"}, AISidebarPermissionPolicy.AutoApproveMode.AUTO
+	)
+	if run_manual and run_auto and not discover_manual and not discover_auto:
+		passed += 1
+	else:
+		failed += 1
+		errors.append("run approval MANUAL/AUTO failed: run=%s/%s discover=%s/%s" % [run_manual, run_auto, discover_manual, discover_auto])
+
+	# 8. Large pipe output (~200 KB): fully drained without timeout, counts parsed correctly
+	var big_frames_before: int = Engine.get_process_frames()
+	var big_res: Dictionary = await AISidebarToolManager.execute_tool_async(
+		"run_headless_tests",
+		{"action": "run", "script_path": "res://tests/fixtures/test_large_output_fixture.gd", "timeout_sec": 15},
+		true
+	)
+	var big_data: Dictionary = big_res.get("data", {})
+	if (
+		bool(big_res.get("success", false))
+		and not bool(big_data.get("timed_out", true))
+		and int(big_data.get("passed", 0)) == 7
+		and int(big_data.get("failed", -1)) == 0
+		and bool(big_data.get("all_passed", false))
+		and "ALL TESTS PASSED" in str(big_data.get("output_tail", ""))
+		and Engine.get_process_frames() - big_frames_before >= 5
+	):
+		passed += 1
+	else:
+		failed += 1
+		errors.append("large output run failed: " + str(big_res).substr(0, 400))
+
+	# 9. Long-running script times out while main loop keeps ticking frames
+	var timeout_frames_before: int = Engine.get_process_frames()
+	var timeout_res: Dictionary = await AISidebarToolManager.execute_tool_async(
+		"run_headless_tests",
+		{"action": "run", "script_path": "res://tests/fixtures/test_timeout_fixture.gd", "timeout_sec": 1},
+		true
+	)
+	var timeout_data: Dictionary = timeout_res.get("data", {})
+	var timeout_frames: int = Engine.get_process_frames() - timeout_frames_before
+	if (
+		not bool(timeout_res.get("success", true))
+		and timeout_res.get("error", {}).get("code", "") == "TIMEOUT"
+		and bool(timeout_data.get("timed_out", false))
+		and int(timeout_data.get("duration_ms", 0)) >= 800
+		and timeout_frames >= 5
+	):
+		passed += 1
+	else:
+		failed += 1
+		errors.append("timeout test failed: frames=%d res=%s" % [timeout_frames, str(timeout_res).substr(0, 400)])
 
 	return {"name": "HeadlessTestRunnerTests", "passed": passed, "failed": failed, "errors": errors}

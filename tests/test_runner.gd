@@ -344,7 +344,9 @@ func _run_all() -> void:
 		for m in (suite as Script).get_script_method_list():
 			if str(m.get("name", "")) == "run":
 				runnable = true
-		var res: Dictionary = suite.run() if runnable else {}
+		var res: Dictionary = {}
+		if runnable:
+			res = await suite.run()
 		var s_name = res.get("name", "Unknown")
 		var s_pass = res.get("passed", 0)
 		var s_fail = res.get("failed", 0)

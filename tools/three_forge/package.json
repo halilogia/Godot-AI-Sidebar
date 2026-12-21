@@ -1,0 +1,13 @@
+{
+  "name": "three-forge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Universal procedural Three.js -> Godot 4 asset forge (GLB, PNG, gdshader, Studio).",
+  "bin": {
+    "three-forge": "./cli.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

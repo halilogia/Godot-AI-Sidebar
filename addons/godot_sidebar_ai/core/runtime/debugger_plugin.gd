@@ -24,6 +24,24 @@ var _req_counter: int = 0
 func _init() -> void:
 	instance = self
 
+# A signal on a session must not keep that same session alive through a closure.
+func _session_started(session_id: int) -> void:
+	if not _sessions.has(session_id):
+		return
+	var session: EditorDebuggerSession = _sessions[session_id]
+	if session != null:
+		apply_run_options(session)
+
+func release_sessions() -> void:
+	for session_id: int in _sessions:
+		var session: EditorDebuggerSession = _sessions[session_id]
+		var handler := _session_started.bind(session_id)
+		if session != null and session.started.is_connected(handler):
+			session.started.disconnect(handler)
+	_sessions.clear()
+	if instance == self:
+		instance = null
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		if instance == self:
@@ -36,7 +54,7 @@ func _setup_session(session_id: int) -> void:
 	var session: EditorDebuggerSession = get_session(session_id)
 	if session:
 		_sessions[session_id] = session
-		session.started.connect(func() -> void: apply_run_options(session))
+		session.started.connect(_session_started.bind(session_id))
 		session.stopped.connect(func() -> void: _on_session_stopped())
 
 ## Oyun bağlanınca (ve bağlantının oturması için bir saniye sonra yine) çalıştırma seçeneklerini gönderir.

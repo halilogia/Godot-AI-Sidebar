@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three.js Forge Studio</title>
+  <link rel="stylesheet" href="/studio/studio.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/three/build/three.module.js",
+      "three/addons/": "/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <b>✧ &nbsp; THREE.JS FORGE</b>
+    <span id="project-label">Studio</span>
+    <div class="toolbar">
+      <button id="btn-topdown" title="Top-down game camera preset">Top-Down Cam</button>
+      <button id="btn-turntable" title="Toggle turntable spin">Turntable</button>
+      <button id="btn-silhouette" title="Toggle unlit silhouette check">Silhouette</button>
+      <button id="btn-wireframe" title="Toggle wireframe overlay">Wireframe</button>
+      <button id="btn-reset-cam" title="Reset camera framing">Reset View</button>
+    </div>
+  </header>
+  <main>
+    <aside class="sidebar">
+      <h3>Models</h3>
+      <nav id="nav-models"></nav>
+      <h3>Textures</h3>
+      <nav id="nav-textures"></nav>
+      <h3>Shaders</h3>
+      <nav id="nav-shaders"></nav>
+      <small>Drag to orbit. Wheel to zoom. Space plays/pauses; comma/period step frames at 48 FPS.</small>
+    </aside>
+    <section class="viewport">
+      <div id="stage">
+        <h1 id="asset-title">Loading...</h1>
+        <canvas id="canvas" aria-label="Three.js Forge viewport"></canvas>
+        <div id="tex-preview" hidden></div>
+      </div>
+      <footer>
+        <div id="clips"></div>
+        <div class="row">
+          <button id="btn-play">Pause</button>
+          <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Animation scrubber">
+          <output id="time-readout">0.00 / 0.00 s (f0)</output>
+        </div>
+      </footer>
+    </section>
+    <aside class="inspector">
+      <h3>Recipe Settings</h3>
+      <div id="settings"></div>
+      <button id="btn-reset-recipe">Reset Defaults</button>
+      <button id="btn-save-recipe">Download Recipe JSON</button>
+      <small id="status-note">Recipes persist in browser storage until exported.</small>
+    </aside>
+  </main>
+  <script type="module" src="/studio/studio.js"></script>
+</body>
+</html>

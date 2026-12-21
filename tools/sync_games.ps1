@@ -5,11 +5,13 @@
 #   .\tools\sync_games.ps1
 #   .\tools\sync_games.ps1 -GamesRoot "C:\...\games" -DryRun
 #   .\tools\sync_games.ps1 -IncludeClaude
+#   .\tools\sync_games.ps1 -InitThreeForge
 # ==============================================================================
 
 param(
     [string]$GamesRoot = (Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))) 'games'),
     [switch]$IncludeClaude,
+    [switch]$InitThreeForge,
     [switch]$DryRun
 )
 
@@ -51,10 +53,10 @@ function Enable-SidebarPlugin([string]$ProjectGodotPath) {
 }
 
 $projects = Get-ChildItem -Path $GamesRoot -Filter 'project.godot' -Recurse -Depth 3 -ErrorAction SilentlyContinue | Where-Object {
-    $_.FullName -notmatch '\\(archives|archive|_ref|\.godot|addons|node_modules)\\'
+    $_.FullName -notmatch '\\(archives|archive|_ref|\.godot|addons|node_modules|\.observatory-worktrees|builds)\\'
 } | Sort-Object FullName
 
-$stats = @{ Total = 0; AddonAdded = 0; AddonUpdated = 0; AddonLinked = 0; PluginEnabled = 0; KitSynced = 0 }
+$stats = @{ Total = 0; AddonAdded = 0; AddonUpdated = 0; AddonLinked = 0; PluginEnabled = 0; KitSynced = 0; ThreeForgeInit = 0 }
 
 foreach ($pg in $projects) {
     $stats.Total++
@@ -93,6 +95,7 @@ foreach ($pg in $projects) {
     }
 
     $enabledNow = $false
+    $forgeTag = ''
     if (-not $DryRun) {
         $enabledNow = Enable-SidebarPlugin $pg.FullName
         if ($enabledNow) { $stats.PluginEnabled++ }
@@ -100,11 +103,29 @@ foreach ($pg in $projects) {
         if ($IncludeClaude) { $kitArgs['IncludeClaude'] = $true }
         & $KitInstaller @kitArgs | Out-Null
         $stats.KitSynced++
+
+        if ($InitThreeForge) {
+            $forgeManifest = Join-Path $projDir 'art\three_forge\three_forge.json'
+            $forgeCli = Join-Path $PSScriptRoot 'three_forge\cli.mjs'
+            if (-not (Test-Path -LiteralPath $forgeManifest)) {
+                if (Test-Path -LiteralPath $forgeCli) {
+                    & node $forgeCli init $projDir | Out-Null
+                    if ($LASTEXITCODE -eq 0) {
+                        $stats.ThreeForgeInit++
+                        $forgeTag = ', three_forge init'
+                    } else {
+                        $forgeTag = ', three_forge failed'
+                    }
+                } else {
+                    $forgeTag = ', three_forge cli missing'
+                }
+            }
+        }
     }
 
     $modeTag = if ($DryRun) { 'DRYRUN' } else { 'OK' }
     $enTag = if ($enabledNow) { ', plugin enabled' } else { '' }
-    Write-Host ("[{0,-6}] {1} (addon: {2}{3})" -f $modeTag, $relName, $addonState, $enTag)
+    Write-Host ("[{0,-6}] {1} (addon: {2}{3}{4})" -f $modeTag, $relName, $addonState, $enTag, $forgeTag)
 }
 
-Write-Host "`nOzet: $($stats.Total) oyun tarandi | Eklendi: $($stats.AddonAdded) | Guncellendi: $($stats.AddonUpdated) | Linkli: $($stats.AddonLinked) | Etkinlestirildi: $($stats.PluginEnabled) | Kural+Skill: $($stats.KitSynced)" -ForegroundColor Green
+Write-Host "`nOzet: $($stats.Total) oyun tarandi | Eklendi: $($stats.AddonAdded) | Guncellendi: $($stats.AddonUpdated) | Linkli: $($stats.AddonLinked) | Etkinlestirildi: $($stats.PluginEnabled) | Kural+Skill: $($stats.KitSynced) | ThreeForge: $($stats.ThreeForgeInit)" -ForegroundColor Green

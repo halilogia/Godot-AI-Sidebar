@@ -12,6 +12,7 @@ const AISidebarMcpHttp = preload("res://addons/godot_sidebar_ai/core/bridge/mcp_
 const AISidebarMcpProtocol = preload("res://addons/godot_sidebar_ai/core/bridge/mcp_protocol.gd")
 
 const IDLE_TIMEOUT_MSEC := 10000
+const MAX_CLIENTS := 64
 
 ## Tek HTTP bağlantısı (istek başına bir bağlantı; yanıttan sonra kapanır).
 class Client:
@@ -79,7 +80,13 @@ func poll() -> void:
 	if _server == null:
 		return
 	while _server.is_connection_available():
-		_clients.append(Client.new(_server.take_connection()))
+		var conn: StreamPeerTCP = _server.take_connection()
+		if conn == null:
+			continue
+		if _clients.size() >= MAX_CLIENTS:
+			conn.disconnect_from_host()
+			continue
+		_clients.append(Client.new(conn))
 	for c: Client in _clients.duplicate():
 		c.peer.poll()
 		if c.peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
@@ -95,16 +102,24 @@ func poll() -> void:
 			if got_err == OK:
 				c.buffer.append_array(got_bytes)
 		if c.buffer.is_empty():
-			if Time.get_ticks_msec() - c.since_msec > IDLE_TIMEOUT_MSEC:
-				c.peer.disconnect_from_host()
-				_clients.erase(c)
+			if _is_timed_out(c):
+				_drop_client(c)
 			continue
 		var req := AISidebarMcpHttp.parse_request(c.buffer)
 		var complete: bool = req.get("complete", false)
 		if not complete:
+			if _is_timed_out(c):
+				_drop_client(c)
 			continue
 		c.busy = true
 		_serve(c, req)
+
+func _is_timed_out(c: Client) -> bool:
+	return Time.get_ticks_msec() - c.since_msec > IDLE_TIMEOUT_MSEC
+
+func _drop_client(c: Client) -> void:
+	c.peer.disconnect_from_host()
+	_clients.erase(c)
 
 func _serve(c: Client, req: Dictionary) -> void:
 	var response: PackedByteArray = await respond(req)

@@ -14,9 +14,13 @@ const BLENDER_SIDE := [
 	"join_objects", "rig_character", "animate_character", "export_gltf", "base_color", "object_names", "godot_path",
 	"check_model", "bake_material", "unwrap_uv",
 ]
+## Three.js Forge MCP proxy araçları (`tools/mcp_proxy.mjs`; sidebar ToolManager dışında tanımlıdır).
+const THREE_FORGE_SIDE := [
+	"three_forge_init", "three_forge_bake", "three_forge_status", "three_forge_preview",
+]
 const NOT_TOOLS := [
 	"changed_files", "expected_scene_path", "file_path", "scene_path", "scene_file", "is_inconclusive",
-	"class_name", "get_node", "ext_resource", "sub_resource", "node_path",
+	"class_name", "get_node", "ext_resource", "sub_resource", "node_path", "node_modules",
 	"rotation_degrees", "add_track", "track_set_path", "track_insert_key", "play_backwards", "speed_scale", "loop_mode",
 	"source_color", "material_override", "subdivide_width", "subdivide_depth", "next_pass", "hint_range", "render_mode",
 	"create_tile", "cell_size", "set_point_solid", "set_cells_terrain_connect",
@@ -37,7 +41,7 @@ static func run() -> Dictionary:
 		var text := FileAccess.get_file_as_string(path)
 		for m: RegExMatch in re.search_all(text):
 			var ident := m.get_string(1)
-			if not known.has(ident) and not NOT_TOOLS.has(ident) and not BLENDER_SIDE.has(ident):
+			if not known.has(ident) and not NOT_TOOLS.has(ident) and not BLENDER_SIDE.has(ident) and not THREE_FORGE_SIDE.has(ident):
 				var entry := dir_name + ": " + ident
 				if not unknown.has(entry):
 					unknown.append(entry)

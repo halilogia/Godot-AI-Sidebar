@@ -30,7 +30,13 @@ static func parse_request(buffer: PackedByteArray) -> Dictionary:
 			headers[lines[i].left(sep).strip_edges().to_lower()] = lines[i].substr(sep + 1).strip_edges()
 	if str(headers.get("transfer-encoding", "")).to_lower().contains("chunked"):
 		return {"complete": true, "error_status": 411, "error": "Chunked bodies are not supported; send Content-Length"}
-	var length := str(headers.get("content-length", "0")).to_int()
+	var length := 0
+	if headers.has("content-length"):
+		var raw_length := str(headers["content-length"])
+		if raw_length.is_empty() or not raw_length.is_valid_int() \
+				or raw_length.begins_with("-") or raw_length.begins_with("+"):
+			return {"complete": true, "error_status": 400, "error": "Invalid Content-Length header"}
+		length = raw_length.to_int()
 	if length < 0 or length > MAX_BODY_BYTES:
 		return {"complete": true, "error_status": 413, "error": "Body too large"}
 	var body_start := header_end + 4

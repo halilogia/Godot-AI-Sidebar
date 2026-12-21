@@ -166,7 +166,7 @@ A skill is a reusable instruction package (the [Agent Skills](https://agentskill
 |---|---|---|
 | Project | `.agents/skills/`, `.claude/skills/` in the game project | Off (it comes from the repository, so you turn it on) |
 | User | `~/.agents/skills/` | On |
-| Built-in | ships with the plugin (Godot feature development, scenes, debugging, runtime verification, refactoring, headless CI, visual polish, animation, shaders, tile levels, Blender assets) | On |
+| Built-in | ships with the plugin (13 skills: Godot feature development, scenes, debugging, runtime verification, refactoring, headless CI, visual polish, animation, shaders, tile levels, Blender assets, 2D pixel lighting, Three.js Forge) | On |
 
 - **Manage:** Settings → **Skills** or the **Skills** button in the header: enable / disable, open SKILL.md, create a new skill skeleton, import from another folder, delete (built-ins cannot be deleted).
 - **Use by hand:** `/skill name request` or `@skill:name` in a message.

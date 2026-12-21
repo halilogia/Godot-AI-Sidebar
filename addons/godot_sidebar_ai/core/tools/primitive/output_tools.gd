@@ -9,6 +9,7 @@ class_name AISidebarOutputTools
 
 const AISidebarToolResult = preload("res://addons/godot_sidebar_ai/core/types/tool_result.gd")
 const AISidebarDebuggerPlugin = preload("res://addons/godot_sidebar_ai/core/runtime/debugger_plugin.gd")
+const AISidebarEditorOutput = preload("res://addons/godot_sidebar_ai/core/runtime/editor_output.gd")
 
 const TOOL_NAME := "get_output"
 const DEFAULT_LIMIT := 40

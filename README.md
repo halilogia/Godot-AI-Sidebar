@@ -1,5 +1,9 @@
 # Godot AI Sidebar
 
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Godot AI Sidebar" />
+</p>
+
 **An AI game-development agent that lives inside the Godot 4 editor.**
 
 It is not a chat window that happens to sit next to your project. It reads your
@@ -7,7 +11,7 @@ scene tree and selection, asks before guessing, edits scripts surgically, record
 every change in Godot's own undo history, and can inspect the game *while it is
 running*.
 
-[![Version](https://img.shields.io/badge/version-3.1.0-478cbf)](#)
+[![Version](https://img.shields.io/badge/version-3.2.0-478cbf)](#)
 [![Godot](https://img.shields.io/badge/Godot-4.7%2B-478cbf)](#)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-headless%20typecheck%20%2B%20unit-brightgreen)](#testing)
@@ -184,6 +188,31 @@ modes: **MANUAL**, **AUTO**, **FULL_AUTO**.
   token counts; older steps are summarized past 80%.
 - **Redesigned interface** that follows the editor's light / dark theme and scale.
 
+### New in v3.2
+
+- **Three.js Forge (`tools/three_forge/`)** — an offline procedural 3D asset
+  pipeline: `*.model.mjs` / `*.tex.mjs` / `*.shader.mjs` generators bake into
+  48 FPS animated `.glb` models with linear vertex colours, PNG textures,
+  `OUTPUT_IS_SRGB`-safe `.gdshader` files, `_motion.json` and an interactive
+  Studio preview. Four MCP tools (`three_forge_init`, `three_forge_bake`,
+  `three_forge_status`, `three_forge_preview`) drive it through
+  `tools/mcp_proxy.mjs`, and the built-in `godot-threejs-forge` skill documents
+  the workflow. See [tools/three_forge/README.md](tools/three_forge/README.md).
+- **`run_headless_tests`** — discovers (`discover`, read-only) a project's test
+  scripts and runs validated `res://` `.gd` tests headlessly (`run`, asks for
+  approval) with timeouts, parsed pass/fail counts and error lines.
+- **Two more built-in skills** — `godot-2d-pixel-lighting` (low-resolution HDR
+  2D lighting, normal-mapped sprites, day/night cycle) and
+  `godot-threejs-forge`; 13 built-in skills in total.
+- **Playtest and UI evidence tools** — `tools/game_playtest.ps1` drives any
+  Godot 4 project with real input and writes a PASS/FAIL report;
+  `tools/ui_before_after.ps1` renders before/after comparison images;
+  `tools/ui_audit.ps1` runs the layout and contrast audit headlessly.
+- **Hardening** — case-insensitive path policy (blocks `.git/**` and
+  `user://godot_sidebar_ai`, keeps `.gitignore` readable), MCP bridge idle
+  timeouts, client cap and `Content-Length` validation, and multi-summary test
+  output parsing.
+
 ### And the practical stuff
 
 - **Live token streaming** over SSE, so the answer appears as it is written.
@@ -251,17 +280,22 @@ rules, skills, the MCP bridge and settings: **[docs/USER_GUIDE.en.md](docs/USER_
 (Türkçe: [docs/USER_GUIDE.md](docs/USER_GUIDE.md)). Inside the editor, the **Help** (?) button
 in the panel header shows the same essentials, with the command list generated from the plugin.
 
-## Claude Code plugin (one line)
+## Skills, Blender and external agents
 
-Install the skills and the connector into Claude Code (any project, any machine):
+The plugin ships **13 Godot 4 skills**: feature development, scene authoring,
+debugging, runtime verification, refactoring, headless CI, visual polish (with a
+look recipe for each of 11 game genres), animation, shaders, tile levels,
+Blender assets, 2D pixel lighting and Three.js Forge. They live in
+`addons/godot_sidebar_ai/skills/` and are loaded by the sidebar's own agent
+through `/skill`, `@skill:name` or automatic selection. The same `SKILL.md`
+files follow the Agent Skills standard, and `tools/sync_antigravity_plugin.ps1`
+copies them into the Antigravity plugin folder
+(`~/.gemini/config/plugins/godot-ai-sidebar/`, outside this repository), which
+connects to `http://127.0.0.1:6570/mcp`. For Claude Code, use the MCP bridge
+below; `addons/godot_sidebar_ai/commands/godot-connect.md` holds the connection
+template.
 
-```bash
-claude plugin marketplace add halilogia/Godot-AI-Sidebar && claude plugin install godot-ai-sidebar@godot-ai-sidebar
-```
-
-You get 11 Godot 4 skills (runtime verification, visual polish with a look recipe for each of 11 game genres, scene authoring, feature development, debugging, refactoring, headless CI, animation, shaders, tile levels, Blender assets) and the `/godot-connect` command. In a project that has the sidebar plugin enabled, run `/godot-connect` once: it reads the bridge port and token from the project's config and registers the MCP server for you. Restart Claude Code, keep the Godot editor open, and Claude can play, measure and screenshot your running game.
-
-**Real 3D models, from the sidebar itself:** Settings > Blender takes the address and token of Blender Copilot's MCP bridge; then the sidebar's own agent makes props, characters and animation in Blender (`blender_tools`, `blender_call`, skill `godot-blender-assets`) and the `.glb` files land in `res://assets/blender/`. It is off by default.
+**Real 3D models, from the sidebar itself:** Settings > Blender takes the address and token of Blender Copilot's MCP bridge; then the sidebar's own agent makes props, characters and animation in Blender (`blender_tools`, `blender_call`, skill `godot-blender-assets`) and the `.glb` files land in `res://assets/blender/`. It is off by default. For offline procedural 3D assets that need no Blender, use the built-in Three.js Forge pipeline (`tools/three_forge/`, MCP tools `three_forge_*`, skill `godot-threejs-forge`).
 
 **Real 3D models from Claude Code:** pair it with [Blender Copilot](https://github.com/halilogia/Blender-Copilot)'s MCP bridge (`claude plugin marketplace add halilogia/Blender-Copilot && claude plugin install blender-copilot@blender-copilot`). Claude then models low-poly props in Blender through allow-listed tools (no Python), exports `.glb`, and drops them into your Godot game; the `godot-visual-polish` skill points to that pipeline.
 
@@ -273,23 +307,24 @@ web research; the plugin gives it Godot's eyes and hands: scene tree and node
 inspection, script validation, re-scanning files it wrote (`sync_project`), running and
 stopping the game, runtime errors and live scene tree, editor/runtime screenshots.
 
-**What the bridge exposes (39 tools):** project and scene reading, `validate_project`,
-`sync_project`, `play_game` / `stop_game`, `send_input` (keys, actions, clicks, drags),
-`wait_for_runtime`, runtime tree and node inspection, screenshots, `get_output`
-(editor and game log), `get_runtime_performance`, `trace_runtime_signals`, and three
-measuring tools: **`audit_runtime_ui`** (off-screen, overflowing, overlapping and
-low-contrast text), **`diagnose_physics`** (collision layer / mask mismatches, disabled
-shapes, dead triggers) and **`set_runtime_property`** (inject a value into the running
-game to test win / game-over states). Every tool carries MCP `annotations`
-(`readOnlyHint` etc.), so clients can skip approval prompts for tools that only observe.
+**What the bridge exposes (43 tools):** 37 read-only / game / runtime tools (project and
+scene reading, `validate_project`, `play_game` / `stop_game`, `send_input` (keys, actions,
+clicks, drags), `wait_for_runtime`, runtime tree and node inspection, screenshots,
+`get_output` (editor and game log), `get_runtime_performance`, `trace_runtime_signals`,
+UI layout / touch audits, UI preview and theme scaffolding, and the measuring tools
+**`audit_runtime_ui`** (off-screen, overflowing, overlapping and low-contrast text),
+**`diagnose_physics`** (collision layer / mask mismatches, disabled shapes, dead
+triggers) and **`set_runtime_property`** (inject a value into the running game to test
+win / game-over states)), 5 undoable scene mutations (`add_node`, `set_node_property`,
+`instantiate_scene`, `attach_script_to_node`, `save_scene`) and `sync_project`. Every
+tool carries MCP `annotations` (`readOnlyHint` etc.), so clients can skip approval
+prompts for tools that only observe. The Node proxy `tools/mcp_proxy.mjs` additionally
+exposes the four `three_forge_*` tools.
 
 **Protocol:** the bridge speaks the MCP **2026-07-28** specification (stateless requests,
 `server/discover`, `Mcp-Method` / `Mcp-Name` / `MCP-Protocol-Version` header checks,
 `resultType`, cacheable `tools/list`, `structuredContent`) and still answers the older
 `initialize` handshake (2025-03-26 to 2025-11-25), so current and older clients both work.
-
-**Faster: Claude Code plugin.** Instead of pasting the command, install the
-[plugin](#claude-code-plugin-one-line) and run `/godot-connect` in your project.
 
 1. Open **Settings → External Agent (MCP)** and press **Turn on** (or type `/mcp on`). The
    bridge starts on `127.0.0.1`; **Copy Claude Code connect command** copies the command.
@@ -344,8 +379,10 @@ Out of the box the config points at 9Router:
 ```
 
 > [!NOTE]
-> `addons/godot_sidebar_ai/config.json` is **gitignored**, so your key stays
-> local. Do not commit it, and do not un-ignore it.
+> Settings and API keys are stored outside the repository, in
+> `user://godot_sidebar_ai/config.json` (per project/editor user data); provider
+> profiles shared across projects live in `%APPDATA%\Godot\godot_ai_sidebar\providers.json`.
+> Keys never go into git or chat exports.
 
 ---
 
@@ -391,7 +428,7 @@ Editor process                    Game process
 ──────────────                    ────────────
 EditorDebuggerPlugin   ⇄  runtime_bridge (autoload)
         ↓                          ↓
-runtime_observer  ←────  live scene tree, node values, errors
+runtime_debugger  ←────  live scene tree, node values, errors
         ↓
 source_mapper  →  maps stack traces to real files
         ↓
@@ -496,7 +533,7 @@ The full breakdown — every layer, every class, and the complete file tree — 
 ```text
 Godot-AI-Sidebar/
 ├── addons/godot_sidebar_ai/
-│   ├── plugin.cfg          # Godot plugin manifest (v3.1.0)
+│   ├── plugin.cfg          # Godot plugin manifest (v3.2.0)
 │   ├── plugin.gd           # EditorPlugin entrypoint & dock/debugger registration
 │   ├── core/               # Agent runner, context, tools, mutations, runtime bridge, MCP, providers
 │   ├── ui/                 # Chat dock, approval/clarification/plan cards, theme
@@ -507,7 +544,7 @@ Godot-AI-Sidebar/
 │   └── assets/             # Icons and UI assets
 ├── docs/                   # User guides (EN/TR), development workflow, and rendered screenshots
 ├── tests/                  # Headless unit and live integration test suites
-├── tools/                  # Screenshot generator (readme_shots.gd) and helper scripts
+├── tools/                  # MCP proxy, Three.js Forge (three_forge/), capture/audit and helper scripts
 ├── typecheck.ps1           # Static GDScript compile & scene-load validator
 ├── verify.ps1              # One-command typecheck + full headless test suite
 └── project.godot           # Godot 4.7 project configuration
@@ -546,15 +583,17 @@ the in-memory provider tests prove internal logic only.
 
 ## Roadmap
 
-Currently shipped (v3.1.0): core architecture, undo/redo mutations, surgical
+Currently shipped (v3.2.0): core architecture, undo/redo mutations, surgical
 editing, streaming SSE, `@mention`, chat persistence, clarification, UI
-telemetry, runtime inspection and input, the MCP bridge for external agents,
-skills and rules (11 built-in skills: animation, shaders, tile levels, Blender
-assets and more), goal mode, `validate_project`, bug reports, the context
-meter, and the optional Blender bridge (Settings > Blender) for 3D models.
+telemetry, runtime inspection and input, the MCP bridge for external agents
+(2026-07-28 protocol), skills and rules (13 built-in skills including
+`godot-2d-pixel-lighting` and `godot-threejs-forge`), the Three.js Forge offline
+3D asset pipeline, `run_headless_tests`, goal mode, `validate_project`, bug
+reports, the context meter, playtest / UI evidence tools, and the optional
+Blender bridge (Settings > Blender) for 3D models.
 
-Next: the last real-editor checks of v3 (`WRITER_BUSY`, connection loss), then
-sub-agents.
+Next: the remaining real-editor checks of v3 (`WRITER_BUSY`, connection loss),
+then sub-agents.
 
 See [**ROADMAP.md**](ROADMAP.md) for the full phase-by-phase breakdown, and
 [**CHANGELOG.md**](CHANGELOG.md) for what changed in each version.

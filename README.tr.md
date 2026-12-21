@@ -1,6 +1,10 @@
 # 🤖 Godot AI Core (Godot AI Sidebar)
 
 <p align="center">
+  <img src="docs/icon.png" width="128" alt="Godot AI Sidebar" />
+</p>
+
+<p align="center">
   <b>Godot Engine 4.7 için Tam Entegre Otonom Yapay Zeka Oyun Geliştirme Asistanı</b><br>
   <i>Canlı SSE Streaming • Cerrahi Kod Düzenleme • @Mention Otomasyonu • Context Compaction • Undo/Redo (Ctrl+Z) • 9Router & Çoklu Model Desteği</i>
 </p>
@@ -42,8 +46,10 @@
 * 🎯 **Hedef Modu (`/goal`):** Hedefi verirsiniz; ajan hedef kanıtla tamamlanana kadar tur tur çalışır ve sonucu bildirir.
 * 📦 **Skill'ler ve Kurallar:** Hazır Godot tarifleri (`SKILL.md`, `/skill`) ve `AGENTS.md`'den gelen kalıcı talimatlar (`/learn` ile eklenir).
 * 🧊 **Blender köprüsü (isteğe bağlı):** Ayarlar → Blender'dan Blender Copilot'a bağlanınca sidebar'ın ajanı 3B modelleri Blender'da yapıp `.glb` olarak projeye getirir (varsayılan kapalı).
-* 🎬 **11 yerleşik skill:** animasyon, shader, karo seviyeleri, Blender varlıkları, görsel cila, sahne, hata ayıklama ve daha fazlası.
-* 🔌 **Dış Ajan Köprüsü (MCP):** Claude Code, Cursor, Codex gibi ajanlar editörü kullanabilir: sahneye bakma, oyunu çalıştırma, hataları okuma, ekran görüntüsü, girdi gönderme.
+* 🧱 **Three.js Forge (çevrimdışı 3B varlık hattı):** `tools/three_forge/` altındaki `*.model.mjs` / `*.tex.mjs` / `*.shader.mjs` jeneratörleri 48 FPS animasyonlu `.glb`, PNG doku, `OUTPUT_IS_SRGB` uyumlu `.gdshader`, `_motion.json` ve Studio önizlemesi üretir; dört MCP aracı (`three_forge_init`, `three_forge_bake`, `three_forge_status`, `three_forge_preview`), `tools/mcp_proxy.mjs` ve `godot-threejs-forge` skill'i ile çalışır.
+* 🧪 **`run_headless_tests`:** Projedeki test betiklerini keşfeder (`discover`, salt okuma) ve doğrulanmış `res://` `.gd` testlerini zaman aşımı, PASS/FAIL sayıları ve hata satırlarıyla headless çalıştırır (`run`, onay ister).
+* 🎬 **13 yerleşik skill:** özellik geliştirme, sahne, hata ayıklama, runtime doğrulama, refactor, headless CI, görsel cila, animasyon, shader, karo seviyeleri, Blender varlıkları, 2D piksel ışıklandırma ve Three.js Forge.
+* 🔌 **Dış Ajan Köprüsü (MCP):** Claude Code, Cursor, Codex gibi ajanlar editörü kullanabilir: sahneye bakma, oyunu çalıştırma, hataları okuma, ekran görüntüsü, girdi gönderme (43 araç, MCP 2026-07-28).
 * ✅ **`validate_project`:** Bütün script'leri gerçek proje bağlamında derler; her hatayı dosya, satır ve mesajla verir.
 * 🎮 **`send_input`:** Çalışan oyunda tuşa basar, input action tetikler, düğmelere tıklar.
 * 🐛 **Hata Bildir (`/bug`):** Ortam bilgisi, maskeli ayarlar, sohbet kaydı ve panel görüntüsüyle yerel bir zip hazırlar; hiçbir şey kendiliğinden gönderilmez.
@@ -66,66 +72,31 @@
 
 ```text
 addons/godot_sidebar_ai/
-├── plugin.cfg & plugin.gd
+├── plugin.cfg & plugin.gd            # Eklenti manifesti (v3.2.0) ve giriş noktası
 ├── core/
-│   ├── types/
-│   │   ├── type_parser.gd            # Smart Variant & string parse
-│   │   ├── tool_result.gd            # Standart Sonuç Modeli (ok/err)
-│   │   ├── change_set.gd             # Diff & Değişiklik Modeli
-│   │   ├── vision_input.gd           # Multimodal Görsel Veri Modeli
-│   │   └── runtime_observation.gd    # Çalışma Zamanı Hata Gözlemi
-│   ├── security/
-│   │   ├── path_policy.gd            # Güvenlik & Korumalı Dosya Listesi
-│   │   └── permission_policy.gd      # Yetki Sınıflandırması & Onay Kuralları
-│   ├── config/api_config.gd          # Ayar Yönetimi & Persistence
-│   ├── i18n/i18n.gd                  # TR/EN Dinamik Sözlük
-│   ├── network/
-│   │   ├── sse_parser.gd             # SSE Stream, Reasoning & Tool Parser
-│   │   └── network_manager.gd        # HTTPClient Ağ Motoru (Status 8 & Stream Recovery)
-│   ├── providers/
-│   │   ├── ai_provider.gd            # Soyut Sağlayıcı Arayüzü
-│   │   ├── openai_compatible_provider.gd # 9Router / OpenRouter / Ollama
-│   │   └── agy_cli_provider.gd       # Google Antigravity CLI Sağlayıcısı
-│   ├── runtime/
-│   │   ├── debugger_plugin.gd        # EditorDebuggerPlugin Köprüsü
-│   │   ├── runtime_bridge.gd         # Oyun Tarafı Autoload
-│   │   ├── runtime_observer.gd       # Çalışma Zamanı Gözlemci
-│   │   └── source_mapper.gd          # Stack Trace -> Kaynak Eşleyici
-│   ├── state/
-│   │   ├── editor_state_snapshot.gd  # Editör Aktif Sahne/Seçim Yakalayıcı
-│   │   ├── context_collector.gd      # Bağlam Toplayıcı
-│   │   └── diagnosis_context.gd      # Teşhis Bağlamı
-│   ├── commands/slash_command_manager.gd # /slash komutları
-│   ├── chat/
-│   │   ├── chat_manager.gd           # Oturum Persistence & JSON Deposu
-│   │   ├── chat_session.gd           # Konuşma Oturum Modeli
-│   │   ├── chat_exporter.gd          # Markdown / JSON Dışa Aktarma
-│   │   └── mention_manager.gd        # @mention Dosya & Düğüm Tarama Servisi
-│   ├── mutations/editor_mutation_service.gd # Merkezi Undo/Redo Mutasyonları
-│   ├── verification/verification_pipeline.gd # GDScript & Sahne Doğrulama
-│   ├── agent/
-│   │   ├── agent_context.gd          # Konuşma & Grounding Bağlamı
-│   │   ├── context_compactor.gd      # Tarihsel Araç Çıktısı Sıkıştırıcı
-│   │   └── agent_runner.gd           # State Machine Ajan İcra Beyni
-│   └── tools/
-│       ├── tool_base.gd              # Temel Araç Sınıfı
-│       ├── primitive/                # İlkel Araçlar (scene, script, editor, ui_telemetry)
-│       ├── intent/                   # Yüksek Seviyeli Araçlar (game_intent)
-│       └── tool_manager.gd           # Progressive Discovery & Intent Routing
-├── assets/icons/                     # Lucide SVG İkonları (ISC lisansı klasörde)
+│   ├── agent/                        # AgentHost, AgentRunner, bağlam, planlama, hedef oturumu
+│   ├── bridge/                       # MCP köprüsü, dış ajan gateway, Blender istemcisi
+│   ├── capture/                      # Ekran görüntüsü ve klip servisi
+│   ├── chat/                         # Oturum kalıcılığı, transcript, export, @mention
+│   ├── commands/                     # /slash komut yöneticisi
+│   ├── config/ & i18n/ & state/      # Ayarlar, TR/EN metinler, editör zeminleme
+│   ├── dev/ & diagnostics/           # Editör duman testi, benchmark, hata raporu
+│   ├── mutations/ & verification/    # Undo/Redo servisi, doğrulama hattı, project validator
+│   ├── network/ & providers/         # SSE/ağ motoru, OpenAI uyumlu ve AGY sağlayıcıları
+│   ├── runtime/                      # Debugger köprüsü, canlı ağaç, girdi, ölçüm, hata dinleyici
+│   ├── security/                     # path_policy, permission_policy, writer_lock
+│   ├── skills/                       # Skill parser/kayıt, kurallar, bütçe
+│   ├── tools/                        # tool_manager + primitive/, intent/
+│   └── types/                        # ChangeSet, plan, gözlem, ToolResult
 ├── ui/
-│   ├── theme/sidebar_theme.gd        # Merkezi AISidebarTheme Tasarım Sistemi
-│   ├── components/                   # Görünüm Bileşenleri (Balon, Kartlar, ActivityGroup, TaskChecklist, InputComposer, StatusIcon)
-│   ├── presenters/                   # AgentRunner Sinyalleri → Görünüm (Akış, Activity, Etkileşim Kartları, Markdown)
-│   ├── controllers/                  # Görev Akışı, Model Çubuğu, Oturum Deposu, Export Eylemleri
-│   ├── dialogs/                      # Ayarlar ve ChangeSet Pencereleri
-│   └── docks/chat_dock.*             # Sahne Bağlantısı ve Birimlerin Kompozisyonu
-├── tools/typecheck.gd                # Headless Statik GDScript Derleyici
-├── typecheck.ps1                     # PowerShell Statik Tip Denetleyici
-├── verify.ps1                        # Tek komut: typecheck + tüm testler (-Live ile canlı test)
-└── tests/
-    ├── test_runner.gd                # Tüm Birim Test Paketleri
-    └── integration/test_real_9router_live.gd # Gerçek Canlı 9Router Test Aracı
+│   ├── dock'lar, bileşenler, presenter'lar, kontroller, diyaloglar
+│   └── theme/                        # AISidebarTheme, ThemeBuilder, Motion
+├── skills/                           # 13 yerleşik SKILL.md
+├── commands/ & rules/                # godot-connect şablonu, varsayılan kural
+└── i18n/                             # tr.json / en.json
+tools/                                # typecheck, MCP proxy, three_forge/, çekim ve denetim araçları
+typecheck.ps1 & verify.ps1            # Statik denetim ve tek komut doğrulama
+tests/                                # Headless birim/entegrasyon paketleri
 ```
 
 ---

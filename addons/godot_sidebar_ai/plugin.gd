@@ -91,6 +91,7 @@ func _exit_tree() -> void:
 		mcp_bridge.queue_free()
 		mcp_bridge = null
 	if debugger_plugin:
+		debugger_plugin.release_sessions()
 		remove_debugger_plugin(debugger_plugin)
 		debugger_plugin = null
 	remove_autoload_singleton("GodotAIRuntimeBridge")

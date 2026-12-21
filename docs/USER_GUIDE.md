@@ -166,7 +166,7 @@ Skill, yeniden kullanılabilir bir talimat paketidir ([Agent Skills](https://age
 |---|---|---|
 | Proje | oyun projesinde `.agents/skills/`, `.claude/skills/` | Kapalı (depodan geldiği için siz açarsınız) |
 | Kullanıcı | `~/.agents/skills/` | Açık |
-| Yerleşik | eklentiyle gelir (Godot geliştirme, sahne, hata ayıklama, runtime doğrulama, refactor, headless CI, görsel cila, animasyon, shader, karo seviyeleri, Blender varlıkları) | Açık |
+| Yerleşik | eklentiyle gelir (13 skill: Godot geliştirme, sahne, hata ayıklama, runtime doğrulama, refactor, headless CI, görsel cila, animasyon, shader, karo seviyeleri, Blender varlıkları, 2D piksel ışıklandırma, Three.js Forge) | Açık |
 
 - **Yönetim:** Ayarlar → **Skill'ler** ya da başlıktaki **Skills** düğmesi: aç / kapa, SKILL.md'yi aç, yeni skill iskeleti oluştur, başka bir klasörden içe aktar, sil (yerleşikler silinmez).
 - **Elle kullanmak:** `/skill ad istek` ya da mesajda `@skill:ad`.

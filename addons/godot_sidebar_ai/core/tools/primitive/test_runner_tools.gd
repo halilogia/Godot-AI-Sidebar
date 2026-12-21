@@ -83,6 +83,9 @@ static func validate_script_path(raw_path: String) -> Dictionary:
 		return {"valid": false, "reason": "Sistem klasöründeki betikler çalıştırılamaz: " + norm}
 	if not norm.to_lower().ends_with(".gd"):
 		return {"valid": false, "reason": "script_path bir .gd dosyası olmalıdır: " + norm}
+	var discovered: Array[String] = discover_test_scripts("res://")
+	if not (norm in discovered):
+		return {"valid": false, "reason": "script_path keşfedilen test/doğrulama betikleri listesinde değil: " + norm}
 	return {"valid": true, "path": norm}
 
 static func discover_test_scripts(root: String = "res://") -> Array[String]:
@@ -162,7 +165,7 @@ static func parse_test_output(output: String, exit_code: int) -> Dictionary:
 			summary_passed = kv_match.get_string(1).to_int()
 			summary_failed = kv_match.get_string(2).to_int()
 			has_summary_counts = true
-		elif not has_summary_counts:
+		else:
 			var pf_match: RegExMatch = passed_failed_re.search(line)
 			if pf_match != null:
 				summary_passed = pf_match.get_string(1).to_int()
@@ -215,7 +218,22 @@ static func execute(tool_name: String, args: Dictionary) -> Dictionary:
 		}, "%d headless test/doğrulama betiği bulundu." % scripts.size())
 
 	if action == "run":
-		return _execute_run(args)
+		var target_res: Dictionary = _resolve_run_target(args)
+		if target_res.has("error"):
+			return target_res["error"]
+		return AISidebarToolResult.err("ASYNC_REQUIRED", "run_headless_tests 'run' yalnızca execute_tool_async ile çalıştırılabilir.")
+
+	return AISidebarToolResult.err("INVALID_ARGUMENT", "action 'discover' veya 'run' olmalıdır.")
+
+static func execute_async(tool_name: String, args: Dictionary) -> Dictionary:
+	if tool_name != TOOL_NAME:
+		return AISidebarToolResult.err("UNKNOWN_TOOL", "Bilinmeyen test aracı: " + tool_name)
+
+	var action: String = str(args.get("action", "")).strip_edges()
+	if action == "discover":
+		return execute(tool_name, args)
+	if action == "run":
+		return await _execute_run_async(args)
 
 	return AISidebarToolResult.err("INVALID_ARGUMENT", "action 'discover' veya 'run' olmalıdır.")
 
@@ -227,24 +245,33 @@ static func _pick_default_script(scripts: Array[String]) -> String:
 		return scripts[0]
 	return ""
 
-static func _execute_run(args: Dictionary) -> Dictionary:
+static func _resolve_run_target(args: Dictionary) -> Dictionary:
 	var raw_path: String = str(args.get("script_path", "")).strip_edges()
-	var target_path: String = ""
 	if raw_path.is_empty():
 		var discovered: Array[String] = discover_test_scripts("res://")
-		target_path = _pick_default_script(discovered)
-		if target_path.is_empty():
-			return AISidebarToolResult.err("FILE_NOT_FOUND", "Çalıştırılacak test/doğrulama betiği bulunamadı (tests/run_tests.gd, tests/**/test_*.gd, tools/verify_*.gd).")
-	else:
-		var val_res: Dictionary = validate_script_path(raw_path)
-		if val_res.get("valid", false) != true:
-			return AISidebarToolResult.err("PERMISSION_DENIED", str(val_res.get("reason", "Geçersiz script_path.")))
-		target_path = str(val_res.get("path", ""))
-		if not FileAccess.file_exists(target_path):
-			return AISidebarToolResult.err("FILE_NOT_FOUND", "Test betiği bulunamadı: " + target_path)
+		var picked: String = _pick_default_script(discovered)
+		if picked.is_empty():
+			return {"error": AISidebarToolResult.err("FILE_NOT_FOUND", "Çalıştırılacak test/doğrulama betiği bulunamadı (tests/run_tests.gd, tests/**/test_*.gd, tools/verify_*.gd).")}
+		return {"path": picked}
+	var val_res: Dictionary = validate_script_path(raw_path)
+	if val_res.get("valid", false) != true:
+		return {"error": AISidebarToolResult.err("PERMISSION_DENIED", str(val_res.get("reason", "Geçersiz script_path.")))}
+	var target_path: String = str(val_res.get("path", ""))
+	if not FileAccess.file_exists(target_path):
+		return {"error": AISidebarToolResult.err("FILE_NOT_FOUND", "Test betiği bulunamadı: " + target_path)}
+	return {"path": target_path}
+
+static func _execute_run_async(args: Dictionary) -> Dictionary:
+	var target_res: Dictionary = _resolve_run_target(args)
+	if target_res.has("error"):
+		return target_res["error"]
+	var target_path: String = str(target_res.get("path", ""))
 
 	var timeout_sec: int = clamp_timeout(args.get("timeout_sec", DEFAULT_TIMEOUT_SEC))
-	var exec_res: Dictionary = _run_godot_headless(target_path, timeout_sec)
+	var exec_res: Dictionary = await _run_godot_headless(target_path, timeout_sec)
+	var exec_err: String = str(exec_res.get("error", ""))
+	if not exec_err.is_empty():
+		return AISidebarToolResult.err("EXECUTION_FAILED", exec_err)
 	var timed_out: bool = exec_res.get("timed_out", false) == true
 	var exit_code: int = _to_int(exec_res.get("exit_code", -1), -1)
 	var output: String = str(exec_res.get("output", ""))
@@ -286,6 +313,39 @@ static func _execute_run(args: Dictionary) -> Dictionary:
 	]
 	return AISidebarToolResult.ok(payload, summary)
 
+class _PipeReader:
+	extends RefCounted
+	## Pipe'ı kendi okuma thread'inde sabit boyutlu get_buffer döngüsüyle sonuna kadar okur.
+	## get_length() pipe'larda güvenilir değildir; thread main loop'u bloklamaz.
+	var _fa: FileAccess
+	var _thread: Thread
+	var _bytes: PackedByteArray = PackedByteArray()
+
+	func start(fa: FileAccess) -> void:
+		_fa = fa
+		_thread = Thread.new()
+		_thread.start(_read_loop)
+
+	func _read_loop() -> void:
+		while _fa != null:
+			var chunk: PackedByteArray = _fa.get_buffer(4096)
+			if chunk.is_empty():
+				break
+			_bytes.append_array(chunk)
+
+	func finish() -> PackedByteArray:
+		if _thread != null and _thread.is_started():
+			_thread.wait_to_finish()
+		return _bytes
+
+static func _wait_process_frame() -> void:
+	var loop: MainLoop = Engine.get_main_loop()
+	if loop is SceneTree:
+		var tree: SceneTree = loop
+		await tree.process_frame
+	else:
+		OS.delay_msec(1)
+
 static func _run_godot_headless(script_path: String, timeout_sec: int) -> Dictionary:
 	var godot_bin: String = OS.get_executable_path()
 	var project_dir: String = ProjectSettings.globalize_path("res://")
@@ -293,35 +353,43 @@ static func _run_godot_headless(script_path: String, timeout_sec: int) -> Dictio
 	var start_ms: int = Time.get_ticks_msec()
 	var deadline_ms: int = start_ms + timeout_sec * 1000
 
-	var pipe: Dictionary = OS.execute_with_pipe(godot_bin, cmd_args, false)
-	if pipe.is_empty() or not pipe.has("pid"):
-		var fallback_out: Array = []
-		var code: int = OS.execute(godot_bin, cmd_args, fallback_out, true)
-		var joined: String = "\n".join(PackedStringArray(fallback_out))
+	var pipe: Dictionary = OS.execute_with_pipe(godot_bin, cmd_args, true)
+	var pipe_stdio: Variant = pipe.get("stdio", null)
+	if pipe.is_empty() or not pipe.has("pid") or not (pipe_stdio is FileAccess):
 		return {
-			"exit_code": code,
-			"output": joined,
+			"exit_code": -1,
+			"output": "",
 			"timed_out": false,
-			"duration_ms": Time.get_ticks_msec() - start_ms
+			"duration_ms": Time.get_ticks_msec() - start_ms,
+			"error": "Headless test süreci başlatılamadı (pipe açılamadı)."
 		}
 
 	var pid: int = _to_int(pipe.get("pid", -1), -1)
-	var stdio: Variant = pipe.get("stdio", null)
-	var stderr_pipe: Variant = pipe.get("stderr", null)
-	var chunks: PackedStringArray = PackedStringArray()
+	var stdout_reader: _PipeReader = _PipeReader.new()
+	if pipe_stdio is FileAccess:
+		var stdout_fa: FileAccess = pipe_stdio
+		stdout_reader.start(stdout_fa)
+	var stderr_reader: _PipeReader = _PipeReader.new()
+	var stderr_val: Variant = pipe.get("stderr", null)
+	if stderr_val is FileAccess:
+		var stderr_fa: FileAccess = stderr_val
+		stderr_reader.start(stderr_fa)
 	var timed_out: bool = false
 
 	while pid > 0 and OS.is_process_running(pid):
-		_drain_pipe(stdio, chunks)
-		_drain_pipe(stderr_pipe, chunks)
 		if Time.get_ticks_msec() >= deadline_ms:
 			timed_out = true
 			OS.kill(pid)
 			break
-		OS.delay_msec(25)
+		await _wait_process_frame()
 
-	_drain_pipe(stdio, chunks)
-	_drain_pipe(stderr_pipe, chunks)
+	var stdout_text: String = stdout_reader.finish().get_string_from_utf8()
+	var stderr_text: String = stderr_reader.finish().get_string_from_utf8()
+	var output_text: String = stdout_text
+	if not stderr_text.is_empty():
+		if not output_text.is_empty() and not output_text.ends_with("\n"):
+			output_text += "\n"
+		output_text += stderr_text
 
 	var exit_code: int = -1
 	if not timed_out and pid > 0:
@@ -329,17 +397,7 @@ static func _run_godot_headless(script_path: String, timeout_sec: int) -> Dictio
 
 	return {
 		"exit_code": exit_code,
-		"output": "".join(chunks),
+		"output": output_text,
 		"timed_out": timed_out,
 		"duration_ms": Time.get_ticks_msec() - start_ms
 	}
-
-static func _drain_pipe(pipe_var: Variant, chunks: PackedStringArray) -> void:
-	if not (pipe_var is FileAccess):
-		return
-	var fa: FileAccess = pipe_var
-	var avail: int = fa.get_length()
-	if avail > 0:
-		var buf: PackedByteArray = fa.get_buffer(avail)
-		if not buf.is_empty():
-			chunks.append(buf.get_string_from_utf8())

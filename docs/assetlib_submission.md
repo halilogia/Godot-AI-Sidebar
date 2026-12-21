@@ -57,7 +57,7 @@ Tools
 **Version string:**
 
 ```text
-3.0.1
+3.2.0
 ```
 
 **Repository host / URL:**
@@ -102,14 +102,14 @@ OpenAI-compatible provider; the Antigravity CLI backend does not accept images.
 **Icon URL** (must be a direct link, and `main` must contain this file):
 
 ```text
-https://raw.githubusercontent.com/halilogia/Godot-AI-Sidebar/main/icon.svg
+https://raw.githubusercontent.com/halilogia/Godot-AI-Sidebar/main/docs/icon.png
 ```
 
 > [!NOTE]
-> Asset Library previews render icons as raster images. If `icon.svg` does not
-> display correctly, generate a 128x128 PNG at `icon.png` and use that URL
-> instead. Verify by opening the URL in a private browser window before
-> submitting — a 404 here silently produces an icon-less listing.
+> Asset Library previews render icons as raster images. The plugin icon is
+> `docs/icon.png` on `main` (the root `icon.ico` is the Windows icon). Verify by
+> opening the URL in a private browser window before submitting - a 404 here
+> silently produces an icon-less listing.
 
 **License:**
 
@@ -135,7 +135,7 @@ listing gets bad reviews it cannot recover from.
 # 1. Download the release archive for the version you are submitting, then:
 
 # Confirm the version inside the archive matches the tag
-#   addons/godot_sidebar_ai/plugin.cfg  ->  version="3.0.1"
+#   addons/godot_sidebar_ai/plugin.cfg  ->  version="3.2.0"
 
 # Confirm the archive actually contains the newer source files.
 # All of these must be present:
@@ -153,8 +153,9 @@ listing gets bad reviews it cannot recover from.
 ```
 
 A useful automated cross-check: count the `.gd` files in the archive and compare
-against the repository. The current source has **56 `.gd` files** inside
-`addons/godot_sidebar_ai/` (105 files total including assets).
+against the repository. The v3.2.0 source has **147 `.gd` files** inside
+`addons/godot_sidebar_ai/` (398 files in total including `.uid` sidecars; 251
+excluding `.uid`).
 
 ---
 

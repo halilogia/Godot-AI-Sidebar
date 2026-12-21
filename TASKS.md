@@ -1,21 +1,27 @@
-# TASKS.md — Godot AI Sidebar
+# TASKS.md - Godot AI Sidebar
 
 Canonical, short-lived task list. Detailed plans live in `brain/plans/`, shipped
 history in `CHANGELOG.md`, direction in `ROADMAP.md`. Keep this file under 100
 lines and delete finished items once they are in the changelog.
 
-## Now — v3.1.x hardening
+## Now - v3.2.0 release
 
-- [ ] Re-run `pwsh ./typecheck.ps1` and `pwsh ./verify.ps1` on a clean checkout;
-      publish the exact pass/fail counts in the release note.
-- [ ] Docs pass: bring `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` back under
-      the 200-line ceiling by moving detail into `docs/`.
+- [x] Cover the runtime bridge in typecheck with an active class_name instance.
+- [x] Add Three.js Forge offline 3D asset pipeline (`tools/three_forge/`, `three_forge_*` MCP tools, `godot-threejs-forge` skill).
+- [x] Harden path policy (case-insensitive, `.gitignore`, `user://godot_sidebar_ai`), MCP bridge timeouts/client cap/Content-Length, and multi-summary test output parsing.
+- [x] Re-run `pwsh ./typecheck.ps1` and `pwsh ./verify.ps1` on a clean checkout
+      (release commit worktree); exact counts are in the GitHub release note.
+- [x] Docs pass: `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` back under the
+      200-line ceiling; moved detail to `docs/ARCHITECTURE_*.md` and
+      `docs/CHANGELOG_ARCHIVE*.md`.
+- [x] Refresh Asset Library metadata (version 3.2.0, icon URL, file counts) in
+      `docs/assetlib_submission.md`.
 - [ ] `DESIGN.md` drift check: diff the palette in `sidebar_theme.gd` against the
       frontmatter tokens; fix whichever side is stale.
-- [ ] Asset Library submission: finish `docs/assetlib_submission.md` checklist
-      (icon set, licence header, version bump).
+- [ ] Asset Library submission: resolve GPL eligibility and submit the web form
+      (tracked in `docs/assetlib_submission.md`).
 
-## Next — v3.2
+## Next - v3.3
 
 - [ ] Live-scene inspection: pass multiple viewports and the selected 3D camera
       to the agent instead of only the edited scene root.
@@ -33,7 +39,7 @@ lines and delete finished items once they are in the changelog.
 - [ ] Local audio/effect preview library for the agent's asset suggestions.
 - [ ] Session replay: export a run as a compact JSON trace for bug reports.
 
-## Done — v3.1
+## Done - v3.1
 
 - [x] Editor dock UI with streaming chat, markdown rendering, theme parity.
 - [x] Surgical script editing with headless syntax/type validation.

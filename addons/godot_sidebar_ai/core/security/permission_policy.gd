@@ -89,10 +89,18 @@ static func get_mode_name(mode: AutoApproveMode) -> String:
 		AutoApproveMode.FULL_AUTO: return "FULL_AUTO"
 		_: return "MANUAL"
 
+## Eylem bazlı etkin risk: run_headless_tests keşfi salt okunur, çalıştırması hassas yürütmedir.
+static func get_risk_for_args(tool_name: String, args: Dictionary = {}) -> int:
+	if tool_name == "run_headless_tests":
+		if str(args.get("action", "")) == "discover":
+			return RiskLevel.READ_ONLY
+		return RiskLevel.EXTERNAL_SENSITIVE
+	return get_tool_risk(tool_name)
+
 ## Bu aracın çalıştırılması için kullanıcıdan açık onay alınması gerekir mi?
 static func requires_user_approval(tool_name: String, args: Dictionary = {}, mode_override: int = -1) -> bool:
 	var mode = mode_override if mode_override >= 0 else get_auto_approve_mode()
-	var risk = get_tool_risk(tool_name)
+	var risk = get_risk_for_args(tool_name, args)
 	var cfg = AISidebarConfig.load_config()
 	
 	# 1. FULL_AUTO: Hiçbir tool için kullanıcı onayı istemez
@@ -139,7 +147,7 @@ static func requires_user_approval(tool_name: String, args: Dictionary = {}, mod
 			return false
 		return cfg.get("require_overwrite_approval", true)
 
-	# Headless test keşfi salt okunurdur; çalıştırma (run) WRITE riskiyle değerlendirilir.
+	# Headless test keşfi salt okunurdur; çalıştırma (run) EXTERNAL_SENSITIVE riskiyle onay ister.
 	if tool_name == "run_headless_tests":
 		if str(args.get("action", "")) == "discover":
 			return false
@@ -178,7 +186,7 @@ static func _init_default_risks() -> void:
 		"play_game", "stop_game", "restart_game", "send_input",
 		"create_character_scene", "create_enemy_scene", "create_ui_hud",
 		"create_interactable", "setup_camera_follow", "manage_project_settings",
-		"scaffold_ui_theme", "scaffold_ui_component", "capture_ui_preview", "run_headless_tests"
+		"scaffold_ui_theme", "scaffold_ui_component", "capture_ui_preview"
 	]
 	for t in write_tools:
 		_tool_risk_registry[t] = RiskLevel.WRITE
@@ -193,6 +201,8 @@ static func _init_default_risks() -> void:
 	# EXTERNAL_SENSITIVE: Dış sisteme/ağa veri aktarma veya hassas dinamik yürütme
 	var sensitive_tools = [
 		"eval_gdscript",
+		# Headless test çalıştırma keyfi GDScript yürütür (eval_gdscript ile aynı sınıf); discover READ_ONLY kalır.
+		"run_headless_tests",
 		# Bütün gelecek oturumları etkileyen kalıcı talimat yazar: Manuel / Otomatik modda onay ister.
 		"add_rule"
 	]
