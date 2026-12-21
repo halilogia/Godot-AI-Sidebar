@@ -126,6 +126,8 @@ tests/                                # Headless birim/entegrasyon paketleri
 
 ## 🧪 Test ve Doğrulama
 
+> **Temiz klon:** İlk kez çalıştırmadan önce Godot'nun proje sınıf önbelleğini (`class_name` kaydı) bir kez oluşturması gerekir: `godot --headless --editor --quit --path .` CI'daki içe aktarma adımıyla aynıdır; bu adım olmadan headless typecheck `class_name` başvurularını çözemez.
+
 ### 1. Headless GDScript Derleme ve Sahne Doğrulama (Compilation Validator)
 `typecheck.ps1` scripti, `tools/typecheck.gd` aracılığıyla eklenti (`addons/godot_sidebar_ai/`) ve test (`tests/`) dizinlerindeki tüm GDScript ve `.tscn` dosyalarını Godot motoru üzerinden statik olarak derleyip sözdizimi hatalarını yakalar:
 ```powershell

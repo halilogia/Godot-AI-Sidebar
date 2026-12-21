@@ -557,6 +557,12 @@ Godot-AI-Sidebar/
 The plugin has a headless test suite and a static compile validator. Both run
 without opening the editor.
 
+> [!NOTE]
+> On a fresh clone, run Godot once so it builds the project's class cache
+> (`class_name` registry): `godot --headless --editor --quit --path .`. CI runs
+> the same import step before verifying; without it headless typecheck cannot
+> resolve `class_name` references yet.
+
 ```bash
 # 0. One command: typecheck + full test suite (add -Live for the 9Router test)
 powershell -ExecutionPolicy Bypass -File .\verify.ps1

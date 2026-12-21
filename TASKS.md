@@ -10,14 +10,22 @@ lines and delete finished items once they are in the changelog.
 - [x] Add Three.js Forge offline 3D asset pipeline (`tools/three_forge/`, `three_forge_*` MCP tools, `godot-threejs-forge` skill).
 - [x] Harden path policy (case-insensitive, `.gitignore`, `user://godot_sidebar_ai`), MCP bridge timeouts/client cap/Content-Length, and multi-summary test output parsing.
 - [x] Re-run `pwsh ./typecheck.ps1` and `pwsh ./verify.ps1` on a clean checkout
-      (release commit worktree); exact counts are in the GitHub release note.
+      of the release tree (after the first-open import step): 309/309 GDScripts + 4/4
+      scenes, warnings 3557 in 75 files (37 fewer than baseline), 129 suites /
+      969 assertions, `node tests/test_three_forge_mcp.mjs` 7/7 PASS — exact
+      numbers are also in the GitHub release note.
 - [x] Docs pass: `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` back under the
       200-line ceiling; moved detail to `docs/ARCHITECTURE_*.md` and
-      `docs/CHANGELOG_ARCHIVE*.md`.
+      `docs/CHANGELOG_ARCHIVE*.md`; README/README.tr document the clean-clone
+      import step.
 - [x] Refresh Asset Library metadata (version 3.2.0, icon URL, file counts) in
       `docs/assetlib_submission.md`.
-- [ ] `DESIGN.md` drift check: diff the palette in `sidebar_theme.gd` against the
-      frontmatter tokens; fix whichever side is stale.
+- [x] `DESIGN.md` drift check (2026-12-21): dark/light palette, typography,
+      spacing, radii and motion values match `sidebar_theme.gd` /
+      `sidebar_motion.gd`; no drift found.
+
+## Pending - external
+
 - [ ] Asset Library submission: resolve GPL eligibility and submit the web form
       (tracked in `docs/assetlib_submission.md`).
 
