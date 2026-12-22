@@ -1,9 +1,60 @@
 // Project discovery, manifest loading, and output scanning for Three.js Forge.
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 export const FORGE_ROOT = path.resolve(import.meta.dirname, "..");
+
+export function isInsideProject(projectDir, targetPath) {
+  const root = path.resolve(projectDir);
+  const resolved = path.resolve(targetPath);
+  const rel =
+    process.platform === "win32"
+      ? path.relative(root.toLowerCase(), resolved.toLowerCase())
+      : path.relative(root, resolved);
+  if (rel === "") return true;
+  if (path.isAbsolute(rel)) return false;
+  return rel !== ".." && !rel.startsWith(`..${path.sep}`);
+}
+
+export function assertInsideProject(projectDir, targetPath, label = "path") {
+  if (typeof targetPath !== "string" || !targetPath.trim()) {
+    throw new Error(`${label} must be a non-empty path inside project directory`);
+  }
+  const resolved = path.resolve(projectDir, targetPath);
+  if (!isInsideProject(projectDir, resolved)) {
+    throw new Error(`${label} must be inside project directory (${path.resolve(projectDir)}): ${resolved}`);
+  }
+  return resolved;
+}
+
+export function killProcessTree(child, log) {
+  if (!child) return;
+  const logLine = typeof log === "function" ? log : () => {};
+  if (child.pid) {
+    if (process.platform === "win32") {
+      const res = spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      if (!res.error && res.status === 0) return;
+      if (res.error) logLine(`[process] taskkill failed for pid ${child.pid}: ${res.error.message}`);
+    } else {
+      try {
+        process.kill(-child.pid, "SIGKILL");
+        return;
+      } catch (err) {
+        logLine(`[process] process-group kill failed for pid ${child.pid}: ${err.message}`);
+      }
+    }
+  }
+  try {
+    child.kill("SIGKILL");
+  } catch (err) {
+    logLine(`[process] kill failed${child.pid ? ` for pid ${child.pid}` : ""}: ${err.message}`);
+  }
+}
 
 export async function getForgeInfo() {
   const pkgPath = path.join(FORGE_ROOT, "package.json");
@@ -67,6 +118,7 @@ export async function loadManifest(projectDir) {
     if (raw.outDir && found.length === 1) merged.outDir = raw.outDir;
     if (raw.shadersDir && found.length === 1) merged.shadersDir = raw.shadersDir;
     if (raw.fps && found.length === 1) merged.fps = raw.fps;
+    if (raw.timeoutMs && found.length === 1) merged.timeoutMs = raw.timeoutMs;
     if (Array.isArray(raw.pipelines)) {
       for (const pipe of raw.pipelines) {
         if (!pipe?.id || seenIds.has(pipe.id)) continue;

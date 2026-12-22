@@ -3,6 +3,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { assertInsideProject, killProcessTree } from "./three_forge/lib/project.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI_PATH = path.resolve(__dirname, "three_forge", "cli.mjs");
@@ -14,7 +15,12 @@ const PROJECT_PROP = { project_path: { type: "string", description: "Optional Go
 let previewState = null; // { proc, port, url, projectPath }
 
 export const THREE_FORGE_TOOLS = [
-  { name: "three_forge_init", description: "Initialize Three.js Forge starters, recipes, and import script inside a Godot project.", inputSchema: { type: "object", properties: { ...PROJECT_PROP } } },
+  {
+    name: "three_forge_init",
+    description: "Initialize Three.js Forge starters, recipes, and import script inside a Godot project.",
+    inputSchema: { type: "object", properties: { ...PROJECT_PROP } },
+    annotations: { destructiveHint: true },
+  },
   {
     name: "three_forge_bake",
     description: "Bake Three.js Forge procedural models (.glb), textures (.png), shaders (.gdshader), and pipelines.",
@@ -27,10 +33,17 @@ export const THREE_FORGE_TOOLS = [
         recipe: { type: "string", description: "Optional recipe JSON path." },
         fps: { type: "number", description: "Animation sampling FPS (default 48)." },
         run_godot_import: { type: "boolean", description: "Run headless Godot --import after baking." },
+        allow_pipelines: { type: "boolean", default: false, description: "Allow running custom manifest pipelines[].script (default false)." },
       },
     },
+    annotations: { destructiveHint: true },
   },
-  { name: "three_forge_status", description: "Report Three.js Forge readiness, discovered sources, pipelines, and baked outputs for a Godot project.", inputSchema: { type: "object", properties: { ...PROJECT_PROP } } },
+  {
+    name: "three_forge_status",
+    description: "Report Three.js Forge readiness, discovered sources, pipelines, and baked outputs for a Godot project.",
+    inputSchema: { type: "object", properties: { ...PROJECT_PROP } },
+    annotations: { readOnlyHint: true },
+  },
   {
     name: "three_forge_preview",
     description: "Start, check status of, or stop the Three.js Forge Studio live browser preview server.",
@@ -63,19 +76,18 @@ function resolveProjectPath(args, ctx, requireProjectGodot = true) {
 
 function runCommand(bin, cmdArgs, timeoutMs) {
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, cmdArgs, { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    const child = spawn(bin, cmdArgs, {
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+      detached: process.platform !== "win32",
+    });
     const out = [];
     const err = [];
     let settled = false;
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
-      try {
-        child.kill();
-      } catch (killErr) {
-        reject(new Error(`Timed out after ${timeoutMs}ms and failed to kill: ${killErr.message}`));
-        return;
-      }
+      killProcessTree(child);
       reject(new Error(`Command timed out after ${timeoutMs}ms: ${bin} ${cmdArgs.join(" ")}`));
     }, timeoutMs);
     child.stdout.on("data", (c) => out.push(c));
@@ -189,11 +201,12 @@ export async function handleThreeForgeTool(reqId, toolName, args, ctx) {
     if (toolName === "three_forge_status") return ctx.jsonRpcToolOk(reqId, await runForgeCli(["status", projectPath, "--json"], ctx.log));
     if (toolName === "three_forge_bake") {
       const rawTarget = typeof args?.target === "string" ? args.target.trim() : "";
-      const bakeTarget = rawTarget ? (path.isAbsolute(rawTarget) ? rawTarget : path.resolve(projectPath, rawTarget)) : projectPath;
+      const bakeTarget = rawTarget ? assertInsideProject(projectPath, rawTarget, "target") : projectPath;
       const cliArgs = ["bake", bakeTarget, "--json"];
+      if (args?.allow_pipelines === true) cliArgs.push("--allow-pipelines");
       if (typeof args?.only === "string" && args.only.trim()) cliArgs.push("--only", args.only.trim());
       if (typeof args?.recipe === "string" && args.recipe.trim()) {
-        cliArgs.push("--recipe", path.isAbsolute(args.recipe.trim()) ? args.recipe.trim() : path.resolve(projectPath, args.recipe.trim()));
+        cliArgs.push("--recipe", assertInsideProject(projectPath, args.recipe.trim(), "recipe"));
       }
       if (typeof args?.fps === "number" && Number.isFinite(args.fps)) cliArgs.push("--fps", String(args.fps));
       const payload = { ...(await runForgeCli(cliArgs, ctx.log)) };

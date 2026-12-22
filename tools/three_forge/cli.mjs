@@ -6,6 +6,7 @@ import path from "node:path";
 import { runBake } from "./lib/pipeline.mjs";
 import { startPreviewServer } from "./lib/preview_server.mjs";
 import {
+  assertInsideProject,
   discoverBakedOutputs,
   discoverSources,
   FORGE_ROOT,
@@ -25,7 +26,7 @@ function parseArgs(argv) {
     }
     const key = a.slice(2);
     const next = argv[i + 1];
-    if (key === "force" || key === "json") {
+    if (key === "force" || key === "json" || key === "allow-pipelines") {
       flags[key] = true;
     } else if (next !== undefined && !next.startsWith("--")) {
       flags[key] = next;
@@ -89,9 +90,10 @@ async function cmdBake(target, flags) {
     out: flags.out,
     fps: flags.fps ? Number(flags.fps) : undefined,
     targetFile,
+    allowPipelines: flags["allow-pipelines"] === true,
     log,
   });
-  const payload = { ok: res.ok, project: res.project, outputs: res.outputs, errors: res.errors };
+  const payload = { ok: res.ok, project: res.project, outputs: res.outputs, skipped: res.skipped, errors: res.errors };
   if (flags.json) {
     process.stdout.write(JSON.stringify(payload, null, 2) + "\n");
   } else {
@@ -105,7 +107,7 @@ async function cmdStatus(targetDir, flags) {
   const info = await getForgeInfo();
   const { manifestPath, manifest } = await loadManifest(projectDir);
   const sources = await discoverSources(projectDir);
-  const outDir = path.resolve(projectDir, manifest.outDir || "art/three_forge/baked");
+  const outDir = assertInsideProject(projectDir, manifest.outDir || "art/three_forge/baked", "Manifest outDir");
   const baked = await discoverBakedOutputs(projectDir, outDir);
 
   const payload = {
@@ -187,7 +189,7 @@ function printHelp() {
   console.log(`Three.js Forge CLI
 Usage:
   cli.mjs init <project_dir> [--force] [--json]
-  cli.mjs bake <project_or_target> [--only <id>] [--recipe <path>] [--out <dir>] [--fps 48] [--json]
+  cli.mjs bake <project_or_target> [--only <id>] [--recipe <path>] [--out <dir>] [--fps 48] [--allow-pipelines] [--json]
   cli.mjs watch <project_or_target> [--out <dir>] [--debounce 250]
   cli.mjs preview <project_or_target> [--port 4173]
   cli.mjs status <project_dir> [--json]`);

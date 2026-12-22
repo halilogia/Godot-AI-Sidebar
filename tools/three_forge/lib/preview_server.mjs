@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { existsSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { discoverBakedOutputs, discoverSources, FORGE_ROOT, getForgeInfo, loadManifest } from "./project.mjs";
+import { assertInsideProject, discoverBakedOutputs, discoverSources, FORGE_ROOT, getForgeInfo, loadManifest } from "./project.mjs";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -52,7 +52,7 @@ async function buildManifest(projectDir) {
   const info = await getForgeInfo();
   const { manifest, manifestPath } = await loadManifest(projectDir);
   const sources = await discoverSources(projectDir);
-  const outDir = path.resolve(projectDir, manifest.outDir || "art/three_forge/baked");
+  const outDir = assertInsideProject(projectDir, manifest.outDir || "art/three_forge/baked", "Manifest outDir");
   const baked = await discoverBakedOutputs(projectDir, outDir);
   const toProjectUrl = (abs) =>
     `/project/${path.relative(sources.forgeDir, abs).replace(/\\/g, "/")}`;
@@ -104,7 +104,7 @@ export async function startPreviewServer({ projectDir, port = 4173, host = "127.
   const threeDir = path.join(FORGE_ROOT, "node_modules", "three");
   const projectForgeDir = path.join(projectDir, "art", "three_forge");
   const { manifest } = await loadManifest(projectDir);
-  const bakedDir = path.resolve(projectDir, manifest.outDir || "art/three_forge/baked");
+  const bakedDir = assertInsideProject(projectDir, manifest.outDir || "art/three_forge/baked", "Manifest outDir");
 
   const server = createServer(async (req, res) => {
     try {
