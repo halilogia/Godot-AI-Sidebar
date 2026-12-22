@@ -37,7 +37,7 @@ static func run() -> Dictionary:
 		errors.append("Test 2 (Permission policy for take_viewport_screenshot) failed: perm=" + str(perm) + " req=" + str(req_app))
 		
 	# Test 3: VisionInput from_image & Base64 PNG Doğrulaması
-	var test_img = Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	var test_img = Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
 	test_img.fill(Color.RED)
 	var vi = AISidebarVisionInput.from_image(test_img, "user://test_vp.png", "image/png")
 	if vi != null and not vi.image_data_base64.is_empty() and vi.width == 4 and vi.height == 4:
@@ -67,13 +67,13 @@ static func run() -> Dictionary:
 		
 	# Test 5: Görsel Boyutlandırma / Token Tasarrufu Algoritması
 	var ds_tools = preload("res://addons/godot_sidebar_ai/core/tools/primitive/editor_tools.gd")
-	var large_img = Image.create(2000, 1000, false, Image.FORMAT_RGBA8)
+	var large_img = Image.create_empty(2000, 1000, false, Image.FORMAT_RGBA8)
 	ds_tools.downscale_to_max(large_img, 1000)
-	var tall_img = Image.create(300, 1200, false, Image.FORMAT_RGBA8)
+	var tall_img = Image.create_empty(300, 1200, false, Image.FORMAT_RGBA8)
 	ds_tools.downscale_to_max(tall_img, 600)
-	var small_img = Image.create(200, 100, false, Image.FORMAT_RGBA8)
+	var small_img = Image.create_empty(200, 100, false, Image.FORMAT_RGBA8)
 	ds_tools.downscale_to_max(small_img, 1000)
-	var keep_img = Image.create(3000, 10, false, Image.FORMAT_RGBA8)
+	var keep_img = Image.create_empty(3000, 10, false, Image.FORMAT_RGBA8)
 	ds_tools.downscale_to_max(keep_img, 0)
 	if large_img.get_size() == Vector2i(1000, 500) and tall_img.get_size() == Vector2i(150, 600) and small_img.get_size() == Vector2i(200, 100) and keep_img.get_size() == Vector2i(3000, 10):
 		passed += 1

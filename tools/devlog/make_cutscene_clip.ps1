@@ -7,7 +7,7 @@
     fixed 30 Hz frame. Step 2 encodes those frames twice: a 1280x720 H.264 MP4 (the 640x360
     frames are upscaled 2x with nearest, so the pixels stay square) and a 480x270 15 fps GIF.
 
-    Godot is looked up on PATH first, then at the WinGet package path this project was built with.
+    Godot is resolved by tools/find_godot.ps1 (GODOT_BIN, newest installed version, PATH, Desktop).
 
 .PARAMETER FrameDir
     Where the PNG sequence goes. Deleted at the end unless -KeepFrames is passed.
@@ -35,12 +35,10 @@ $project = (Resolve-Path $ProjectDir).Path
 if (-not $OutDir) { $OutDir = Join-Path $project "screenshots" }
 
 function Find-Godot {
-    $cmd = Get-Command godot -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-    $pkg = "GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe"
-    $winget = Join-Path (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages") $pkg
-    if (Test-Path $winget) { return $winget }
-    throw "Godot not found: install it or add it to PATH."
+    . (Join-Path $PSScriptRoot "..\find_godot.ps1")
+    $godot = Resolve-GodotBin ""
+    if ($godot) { return $godot }
+    throw "Godot not found: install it, add it to PATH or set GODOT_BIN."
 }
 
 function Find-Ffmpeg {

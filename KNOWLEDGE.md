@@ -4,7 +4,7 @@ Durable, hard-won facts that cost time to learn. Index first; the full notes liv
 in `docs/KNOWLEDGE.md`, `docs/AI_SHARED_MEMORY.md` and `brain/knowledge.md`.
 Add an entry only when it would prevent a repeat mistake.
 
-## Godot 4.7 editor API
+## Godot 4.8 editor API
 
 - `EditorInterface` is a global singleton — call it directly, not through
   `get_editor_interface()`.
@@ -15,6 +15,9 @@ Add an entry only when it would prevent a repeat mistake.
   `ClassDB.instantiate()`.
 - `@tool` scripts run in the editor: guard every side effect with
   `Engine.is_editor_hint()`.
+- Main screens are docks since 4.8: `get_editor_main_screen()` is deprecated and no longer
+  returns the real main screen, and `ScriptEditor` is an `EditorDock`. New docks use
+  `add_dock(EditorDock)`; `add_control_to_dock()` still exists but is deprecated.
 - Editor scale is not 1.0 on high-DPI. Store `EditorInterface.get_editor_scale()`
   once and push every size through `AISidebarTheme.fs()` / `px()`.
 

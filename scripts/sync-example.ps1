@@ -296,7 +296,7 @@ config_version=5
 
 [application]
 config/name="$NewProject"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [editor_plugins]
 enabled=PackedStringArray("res://addons/godot_sidebar_ai/plugin.cfg")
@@ -424,7 +424,7 @@ config_version=5
 
 [application]
 config/name="$projName"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [editor_plugins]
 enabled=PackedStringArray("res://addons/godot_sidebar_ai/plugin.cfg")

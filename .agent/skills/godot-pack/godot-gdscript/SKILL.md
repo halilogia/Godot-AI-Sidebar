@@ -1,7 +1,7 @@
 ---
 name: godot-gdscript
 description: >
-  Write idiomatic GDScript for Godot 4.7: static typing, the node lifecycle
+  Write idiomatic GDScript for Godot 4.8: static typing, the node lifecycle
   (_ready/_process/_physics_process), @export/@onready/@tool annotations,
   signals, and await for asynchronous flow. Use when editing .gd scripts in a
   Godot project (project.godot), writing or debugging GDScript, or porting 3.x
@@ -11,7 +11,7 @@ description: >
 # Godot GDScript (4.x)
 
 Write correct, statically typed GDScript and use the node lifecycle and signal
-system the way the engine intends. Targets **Godot 4.7** (GDScript 2.0).
+system the way the engine intends. Targets **Godot 4.8** (GDScript 2.0).
 
 ## When to use
 
@@ -121,6 +121,14 @@ func get_first_name(d: Dictionary) -> String:
   `return null` at the end if needed). Also new in 4.7: setting one element of a packed
   array property (`points[0] = v`) no longer calls that property's setter; reassign the
   whole array if the setter must run.
+- **A script stops parsing after upgrading to 4.8** → a script can no longer extend its own
+  inner class (extend another file by path: `extends "res://base.gd"`), and `self.free()` is
+  now an error (use `queue_free()`).
+- **New warnings in 4.8**: a bare `"""text"""` used as a comment is a standalone expression
+  (use `#`), and `@onready var x := $X as Label` warns because a wrong type silently becomes
+  `null` (write `@onready var x: Label = $X`).
+- **`ClassDB.can_instantiate("MyClass")` is `false` for script classes** since 4.8; look them up
+  in `ProjectSettings.get_global_class_list()`.
 
 ## References
 

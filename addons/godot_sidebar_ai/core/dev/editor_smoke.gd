@@ -45,9 +45,9 @@ func _run() -> void:
 		return
 	# Panel bir sekme grubundaysa sekmesini öne getir.
 	var parent := dock.get_parent()
-	if parent is TabContainer:
-		var tabs: TabContainer = parent
-		tabs.current_tab = tabs.get_tab_idx_from_control(dock)
+	if parent is EditorDock:
+		var editor_dock: EditorDock = parent
+		editor_dock.make_visible()
 	await _wait(0.5)
 	_check("dock_visible", dock.is_visible_in_tree())
 	var th: Theme = dock.theme

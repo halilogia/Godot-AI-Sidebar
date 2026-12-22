@@ -26,7 +26,7 @@ static func run() -> Dictionary:
 		errors.append("T1 safe_settings leaked or wrong: " + dumped)
 
 	# T2 Paket yazılır; açıklamadaki gizli desen maskelenir; beklenen dosyalar içeride.
-	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
 	var res := AISidebarBugReport.build("panel dondu api_key=" + SECRET, AISidebarBugReport.environment({"editor_scale": 1.0}), {"status": "failed", "stop_code": "step_limit"},
 		{"chat_md": "# chat", "screenshot": img, "include_log": false}, OUT)
 	var names: Array = []

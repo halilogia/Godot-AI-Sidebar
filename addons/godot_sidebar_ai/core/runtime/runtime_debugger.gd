@@ -266,18 +266,5 @@ static func take_runtime_screenshot(save_path: String = "user://ai_runtime_snaps
 	if not Engine.is_editor_hint() or not ClassDB.class_exists("EditorInterface"):
 		return AISidebarToolResult.err("EDITOR_REQUIRED", "Çalışan oyun ekran görüntüsü için GUI gereklidir.")
 		
-	var main_vp = null
-	if EditorInterface.has_method("get_editor_main_screen"):
-		var ms = EditorInterface.get_editor_main_screen()
-		if ms:
-			main_vp = ms.get_viewport()
-			
-	if not main_vp:
-		return take_editor_screenshot(save_path)
-		
-	var img = main_vp.get_texture().get_image()
-	if not img:
-		return AISidebarToolResult.err("IMAGE_EMPTY", "Görüntü verisi boş.")
-		
-	img.save_png(save_path)
-	return AISidebarToolResult.ok({"path": save_path}, "✓ Oyun ekran görüntüsü alındı: " + save_path)
+	# get_editor_main_screen 4.8'de deprecated ve gerçek ana ekranı döndürmüyor; aynı pencerenin görüntüsü alınır.
+	return take_editor_screenshot(save_path)

@@ -69,7 +69,7 @@ static func import_glb(source: String) -> Dictionary:
 	var safe := ""
 	for i in file_name.length():
 		var c := file_name[i]
-		safe += c if (c.unicode_at(0) < 128 and (c == "." or c == "_" or c == "-" or c.is_valid_identifier() or c.is_valid_int())) else "_"
+		safe += c if (c.unicode_at(0) < 128 and (c == "." or c == "_" or c == "-" or c.is_valid_ascii_identifier() or c.is_valid_int())) else "_"
 	if safe.is_empty() or safe.begins_with("."):
 		safe = "model.glb"
 	var dest := IMPORT_DIR + "/" + safe

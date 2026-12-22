@@ -16,9 +16,9 @@ Bu repo nasıl geliştirilir, doğrulanır ve bakımı yapılır: tek kanonik re
 
 ## 1. Geliştirme ortamı
 
-* **Godot 4.7.2-stable** (CI da aynı sürümü indirir: `.github/workflows/verify.yml` → `GODOT_VERSION`).
+* **Godot 4.8-stable** (CI da aynı sürümü indirir: `.github/workflows/verify.yml` → `GODOT_VERSION`).
 * Betikler PowerShell'dir: Windows'ta yerleşik `powershell`, Linux/macOS'ta `pwsh` (CI böyle çalışır).
-* Godot ikilisi şu sırayla bulunur ([`tools/find_godot.ps1`](../tools/find_godot.ps1)): `-GodotPath` parametresi → `$env:GODOT_BIN` → `PATH` (`godot` / `godot.exe`) → Masaüstünde `*4.7*.exe`, yoksa `Godot*.exe`.
+* Godot ikilisi şu sırayla bulunur ([`tools/find_godot.ps1`](../tools/find_godot.ps1)): `-GodotPath` parametresi → `$env:GODOT_BIN` / `$env:GODOT_EXE` → kurulu en yeni kararlı sürüm (`%LOCALAPPDATA%\Programs\Godot` ve WinGet) → `PATH` (`godot` / `godot.exe`) → Masaüstü.
 * Git-ignored yerel dosyalar: `addons/godot_sidebar_ai/config.json` (eklenti ayarları), `.env` (canlı test anahtarı). İkisi de asla commit'lenmez.
 
 ## 2. Çalışma biçimi
@@ -174,7 +174,7 @@ Editörü ekranda açar, panelin yüklendiğini, temanın kökte olduğunu, duru
 
 `.github/workflows/verify.yml`: her `main` push'unda ve her PR'da, ubuntu-latest üzerinde:
 
-1. Godot 4.7.2-stable Linux indirilir.
+1. Godot 4.8-stable Linux indirilir.
 2. Proje bir kez `--headless --editor --quit` ile açılır (içe aktarma önbelleği). Fail-closed: zaman aşımı veya sıfır dışı çıkış kırmızı; kapanıştaki "leaked" satırları bilinen gürültüdür, taranmaz.
 3. Yereldekiyle aynı `./verify.ps1` pwsh altında koşar (`-Live` hariç).
 

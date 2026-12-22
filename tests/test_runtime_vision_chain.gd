@@ -29,7 +29,7 @@ class MockNoVisionProvider extends AISidebarAIProvider:
 		chat_calls.append(true)
 
 static func _solid_image(w: int, h: int) -> Image:
-	var img = Image.create(w, h, false, Image.FORMAT_RGB8)
+	var img = Image.create_empty(w, h, false, Image.FORMAT_RGB8)
 	img.fill(Color(0.2, 0.4, 0.8))
 	return img
 

@@ -10,7 +10,7 @@ const AISidebarTaskTranscript = preload("res://addons/godot_sidebar_ai/core/chat
 const ChatDockScene = preload("res://addons/godot_sidebar_ai/ui/docks/chat_dock.tscn")
 
 static func _solid(w: int, h: int, c: Color) -> Image:
-	var img = Image.create(w, h, false, Image.FORMAT_RGB8)
+	var img = Image.create_empty(w, h, false, Image.FORMAT_RGB8)
 	img.fill(c)
 	return img
 
@@ -101,7 +101,7 @@ static func run() -> Dictionary:
 
 	# 6. take_editor_screenshot (yalnızca path) -> dosyadan preview kartı
 	var ed_path = "user://test_editor_shot.png"
-	var ed_img = Image.create(12, 6, false, Image.FORMAT_RGB8)
+	var ed_img = Image.create_empty(12, 6, false, Image.FORMAT_RGB8)
 	ed_img.fill(Color(0.1, 0.8, 0.1))
 	ed_img.save_png(ed_path)
 	var dock6 = ChatDockScene.instantiate()

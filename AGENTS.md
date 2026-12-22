@@ -6,7 +6,7 @@ Gemini) that touches this repository. Read `CLAUDE.md` for the long form and
 
 ## What this project is
 
-A Godot 4.7 editor plugin (`addons/godot_sidebar_ai`, v3.2.0, GPL-3.0) that puts
+A Godot 4.8 editor plugin (`addons/godot_sidebar_ai`, v3.2.0, GPL-3.0) that puts
 an autonomous AI game-development agent in a left dock. It reads the scene tree
 and selection, writes scenes and GDScript through `EditorUndoRedoManager`, runs
 the game, and inspects it while running.

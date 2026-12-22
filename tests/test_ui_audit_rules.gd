@@ -192,7 +192,7 @@ static func _contrast_checks(checks: Array) -> void:
 	_label(paper, "MidInk", "Orta mürekkep", MID_INK, Vector2(10, 50))
 	_label(paper, "SepiaInk", "Koyu sepya", INK, Vector2(10, 90))
 	_label(paper, "BigMidInk", "Başlık", MID_INK, Vector2(10, 130), Vector2(300, 40), 28)
-	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
 	img.fill(PAPER)
 	var tex_sb := StyleBoxTexture.new()
 	tex_sb.texture = ImageTexture.create_from_image(img)

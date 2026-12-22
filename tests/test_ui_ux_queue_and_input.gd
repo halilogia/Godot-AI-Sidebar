@@ -151,7 +151,7 @@ static func run() -> Dictionary:
 	# gerçek hat üzerinden TaskDispatchTests T1'de: durdurulmuşken kuyruk dağıtılmaz.)
 
 	# Test 7: Clipboard VisionInput creation and Texture preview
-	var test_img = Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	var test_img = Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
 	test_img.fill(Color.BLUE)
 	var vi = AISidebarVisionInput.from_image(test_img)
 	var tex = vi.get_texture() if vi else null

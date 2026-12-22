@@ -9,7 +9,7 @@ Use a `TileMapLayer` node (one node per layer: ground, walls, decoration). The o
 
 ## 1. A TileSet with no art files
 
-Draw flat-colour tiles into an `Image`, use it as an atlas, add a physics layer so wall tiles block bodies (verified in Godot 4.7):
+Draw flat-colour tiles into an `Image`, use it as an atlas, add a physics layer so wall tiles block bodies (verified in Godot 4.8):
 
 ```gdscript
 const TILE := 16

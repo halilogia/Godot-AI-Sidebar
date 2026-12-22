@@ -14,7 +14,7 @@ static func run() -> Dictionary:
 	var errors: Array = []
 
 	# T1 Kırpma: içeride kırpar, taşanı sınıra kısar, boş dikdörtgende görüntüyü aynen verir.
-	var img := Image.create(100, 80, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(100, 80, false, Image.FORMAT_RGBA8)
 	var inner := AISidebarRuntimeDebugger.crop_image(img, Rect2i(10, 5, 30, 20))
 	var clipped := AISidebarRuntimeDebugger.crop_image(img, Rect2i(90, 70, 50, 50))
 	var whole := AISidebarRuntimeDebugger.crop_image(img, Rect2i())

@@ -534,7 +534,7 @@ static func _handle_fix(args: String, _context: Dictionary) -> Dictionary:
 static func _handle_review(_args: String, _context: Dictionary) -> Dictionary:
 	var prompt = "Son yapılan değişiklikleri şu 6 kriter açısından kapsamlıca incele:\n"
 	prompt += "1. Bug ve mantık riski\n"
-	prompt += "2. Godot 4.7 API uyumluluğu (GDScript 2.0)\n"
+	prompt += "2. Godot 4.8 API uyumluluğu (GDScript 2.0)\n"
 	prompt += "3. Runtime ve performans riski\n"
 	prompt += "4. Gereksiz karmaşıklık (overengineering)\n"
 	prompt += "5. Kırılmış sahne referansları ve geçersiz node path'leri\n"

@@ -12,7 +12,7 @@ description: >
 # Godot GDScript headless testing (4.x)
 
 Run GDScript tests from the command line, without the editor GUI, and get a real
-process exit code CI can act on. Targets **Godot 4.7** headless CLI.
+process exit code CI can act on. Targets **Godot 4.8** headless CLI.
 
 ## When to use
 
@@ -87,7 +87,7 @@ func test_add() -> void:
     assert_eq(2 + 2, 4, "test_add")
 ```
 
-Verified against Godot 4.7.2: `godot --headless --path . --script
+Verified against Godot 4.8-stable: `godot --headless --path . --script
 res://test_runner.gd` prints `Results: N passed, M failed` to stdout, routes
 `push_error` lines to stderr, and returns process exit code `0` when
 `failed == 0`, `1` otherwise.

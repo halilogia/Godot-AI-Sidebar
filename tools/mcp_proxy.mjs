@@ -85,10 +85,55 @@ function readLiveBridgeConfig() {
   return { url, token };
 }
 
-function findGodotBin(preferGui = false) {
-  if (process.env.GODOT_BIN && fs.existsSync(process.env.GODOT_BIN)) {
-    return process.env.GODOT_BIN;
+const GODOT_EXE_PATTERN = /^Godot_v(\d+(?:\.\d+){1,3})-([a-z]+)\d*_(mono_)?win.*?(_console)?\.exe$/i;
+
+function listExes(dir, depth) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return []; // Missing or unreadable location: nothing installed there
   }
+  return entries.flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return depth > 0 ? listExes(full, depth - 1) : [];
+    return /^Godot.*\.exe$/i.test(entry.name) ? [full] : [];
+  });
+}
+
+// Stable beats prerelease, then newest version (numeric: 4.10 > 4.8), standard beats mono,
+// then console or GUI as asked. Same order as tools/find_godot.ps1.
+function pickNewestGodot(exes, preferGui) {
+  const ranked = exes.flatMap((full) => {
+    const m = path.basename(full).match(GODOT_EXE_PATTERN);
+    if (!m) return [];
+    const v = m[1].split(".").map(Number);
+    const rank = [m[2].toLowerCase() === "stable" ? 1 : 0, v[0], v[1], v[2] ?? 0, v[3] ?? 0, m[3] ? 0 : 1, Boolean(m[4]) === preferGui ? 0 : 1];
+    return [{ full, rank }];
+  });
+  ranked.sort((a, b) => {
+    const i = a.rank.findIndex((value, idx) => value !== b.rank[idx]);
+    return i < 0 ? 0 : b.rank[i] - a.rank[i];
+  });
+  return ranked.length > 0 ? ranked[0].full : null;
+}
+
+function findGodotBin(preferGui = false) {
+  for (const override of [process.env.GODOT_BIN, process.env.GODOT_EXE]) {
+    if (override && fs.existsSync(override)) return override;
+  }
+
+  // Newest installed version across %LOCALAPPDATA%\Programs\Godot and WinGet
+  const localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local");
+  const exes = listExes(path.join(localAppData, "Programs", "Godot"), 2);
+  const wingetDir = path.join(localAppData, "Microsoft", "WinGet", "Packages");
+  if (fs.existsSync(wingetDir)) {
+    for (const name of fs.readdirSync(wingetDir)) {
+      if (name.startsWith("GodotEngine.GodotEngine")) exes.push(...listExes(path.join(wingetDir, name), 2));
+    }
+  }
+  const installed = pickNewestGodot(exes, preferGui);
+  if (installed) return installed;
 
   // Search PATH
   const pathDirs = (process.env.PATH || "").split(path.delimiter).filter(Boolean);
@@ -100,50 +145,9 @@ function findGodotBin(preferGui = false) {
     }
   }
 
-  // Search WinGet Packages
-  const localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local");
-  const wingetDir = path.join(localAppData, "Microsoft", "WinGet", "Packages");
-  if (fs.existsSync(wingetDir)) {
-    try {
-      const pkgDirs = fs
-        .readdirSync(wingetDir, { withFileTypes: true })
-        .filter((d) => d.isDirectory() && d.name.startsWith("GodotEngine.GodotEngine"));
-      const exes = [];
-      for (const d of pkgDirs) {
-        const sub = path.join(wingetDir, d.name);
-        for (const f of fs.readdirSync(sub)) {
-          if (/^Godot.*\.exe$/i.test(f)) {
-            exes.push(path.join(sub, f));
-          }
-        }
-      }
-      exes.sort((a, b) => {
-        const aConsole = /console/i.test(path.basename(a)) ? 1 : 0;
-        const bConsole = /console/i.test(path.basename(b)) ? 1 : 0;
-        if (aConsole !== bConsole) return preferGui ? aConsole - bConsole : bConsole - aConsole;
-        return path.basename(b).localeCompare(path.basename(a));
-      });
-      if (exes.length > 0) return exes[0];
-    } catch {
-      // Ignore
-    }
-  }
-
-  // Search Desktop (prioritizing 4.7+)
-  const desktopDir = path.join(os.homedir(), "Desktop");
-  if (fs.existsSync(desktopDir)) {
-    try {
-      const files = fs.readdirSync(desktopDir).filter((f) => /^Godot.*\.exe$/i.test(f));
-      const v47 = files.find((f) => f.includes("4.7"));
-      if (v47) return path.join(desktopDir, v47);
-      files.sort((a, b) => b.localeCompare(a));
-      if (files.length > 0) return path.join(desktopDir, files[0]);
-    } catch {
-      // Ignore
-    }
-  }
-
-  return null;
+  // Search Desktop
+  const desktopExes = listExes(path.join(os.homedir(), "Desktop"), 0);
+  return pickNewestGodot(desktopExes, preferGui) || desktopExes.sort((a, b) => b.localeCompare(a))[0] || null;
 }
 
 function getFreePort() {

@@ -1,7 +1,7 @@
 ---
 name: godot-shaders
 description: >
-  Write Godot 4.7 shaders in the Godot Shading Language: canvas_item shaders for 2D
+  Write Godot 4.8 shaders in the Godot Shading Language: canvas_item shaders for 2D
   and spatial shaders for 3D, with vertex/fragment functions, uniforms (source_color,
   hint_range), TIME/UV animation, and screen-reading via hint_screen_texture. Use
   when authoring .gdshader files, writing fragment/vertex code, making 2D/3D visual
@@ -11,7 +11,7 @@ description: >
 # Godot Shaders (4.x)
 
 Write `canvas_item` (2D) and `spatial` (3D) shaders in the Godot Shading Language, animate
-with `TIME`/`UV`, expose `uniform`s, and read the screen. Targets **Godot 4.7**.
+with `TIME`/`UV`, expose `uniform`s, and read the screen. Targets **Godot 4.8**.
 
 ## When to use
 

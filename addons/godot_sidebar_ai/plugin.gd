@@ -14,6 +14,8 @@ const AISidebarMcpBridgeControl = preload("res://addons/godot_sidebar_ai/core/br
 const AISidebarProjectSettingsTools = preload("res://addons/godot_sidebar_ai/core/tools/primitive/project_settings_tools.gd")
 
 var chat_dock: Control = null
+## Paneli taşıyan editör dock'u (add_control_to_dock 4.8'de deprecated; EditorDock 4.7'de de var).
+var editor_dock: EditorDock = null
 var debugger_plugin: AISidebarDebuggerPlugin = null
 ## Kompozisyon kökü: ajan katmanı (NetworkManager, provider, context, runner) burada kurulur
 ## ve dock'a enjekte edilir; UI altyapıyı kendisi kurmaz.
@@ -50,7 +52,13 @@ func _enter_tree() -> void:
 			chat_dock = dock_scene.instantiate()
 			chat_dock.name = "GodotAISidebar"
 			chat_dock.agent_host = agent_host
-			add_control_to_dock(DOCK_SLOT_RIGHT_UL, chat_dock)
+			editor_dock = EditorDock.new()
+			editor_dock.name = "GodotAISidebarDock"
+			# Başlık eski sekme adıyla aynı: editörün kayıtlı dock yerleşimi (kullanıcının taşıdığı konum) korunur.
+			editor_dock.title = "GodotAISidebar"
+			editor_dock.default_slot = EditorDock.DOCK_SLOT_RIGHT_UL
+			editor_dock.add_child(chat_dock)
+			add_dock(editor_dock)
 			AISidebarUITelemetryTools.register_sidebar_dock(chat_dock)
 			print("[Godot AI Core] Eklenti başarıyla yüklendi (Sağ Dock).")
 
@@ -99,8 +107,10 @@ func _exit_tree() -> void:
 
 	if chat_dock:
 		AISidebarUITelemetryTools.register_sidebar_dock(null)
-		remove_control_from_docks(chat_dock)
-		chat_dock.queue_free()
+		if editor_dock:
+			remove_dock(editor_dock)
+			editor_dock.queue_free()  # chat_dock çocuğudur, birlikte silinir
+			editor_dock = null
 		chat_dock = null
 		print("[Godot AI Core] Eklenti devre dışı bırakıldı.")
 	if agent_host:

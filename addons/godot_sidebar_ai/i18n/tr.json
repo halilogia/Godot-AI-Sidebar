@@ -79,7 +79,7 @@
   "dialog_params": "Parametreler: {args}",
   "dialog_permanent_warning": "Bu işlem sahne veya dosya üzerinde kalıcı değişiklik yapacaktır.",
   "welcome_title": "Godot AI Asistanı",
-  "welcome_desc": "Godot 4.7 ile tam entegre çalışır. Dosya/kod üretimi, sahne yönetimi, canlı hata ayıklama ve mimari netleştirme yapabilir.\n\nAşağıdaki hızlı başlangıç görevlerinden birini seçebilir veya alttaki kutuya doğrudan sorunuzu yazabilirsiniz:",
+  "welcome_desc": "Godot 4.8 ile tam entegre çalışır. Dosya/kod üretimi, sahne yönetimi, canlı hata ayıklama ve mimari netleştirme yapabilir.\n\nAşağıdaki hızlı başlangıç görevlerinden birini seçebilir veya alttaki kutuya doğrudan sorunuzu yazabilirsiniz:",
   "hint_temperature": "Düşük: daha tutarlı, tekrarlanabilir kod. Yüksek: daha yaratıcı ama daha çok hata. Emin değilsen varsayılanda bırak.",
   "hint_language": "Eklentinin menü ve mesaj dili.",
   "hint_approval_mode": "Ajan dosya yazmadan ya da silmeden önce sana sorsun mu?",

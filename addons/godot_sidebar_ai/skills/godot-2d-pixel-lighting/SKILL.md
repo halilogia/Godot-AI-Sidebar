@@ -1,6 +1,6 @@
 ---
 name: godot-2d-pixel-lighting
-description: Pixel-art 2D with modern dynamic lighting in Godot 4.7 Forward+ - low-res HDR world viewport at an integer scale with smooth sub-pixel camera, glow bloom, normal-mapped sprites, sun and lamp lights, time-of-day, projected sun shadows, pixel wind, god rays, cloud shadows. Use when the user wants pixel art that is lit and atmospheric (day/night, golden hour, lanterns, shadows) instead of flat sprites.
+description: Pixel-art 2D with modern dynamic lighting in Godot 4.8 Forward+ - low-res HDR world viewport at an integer scale with smooth sub-pixel camera, glow bloom, normal-mapped sprites, sun and lamp lights, time-of-day, projected sun shadows, pixel wind, god rays, cloud shadows. Use when the user wants pixel art that is lit and atmospheric (day/night, golden hour, lanterns, shadows) instead of flat sprites.
 ---
 
 # Godot 2D pixel-art with dynamic lighting

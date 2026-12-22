@@ -58,6 +58,17 @@ if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
 }
 
 $GodotBin = $GodotPath
+if (-not $GodotBin -and $env:GODOT_BIN) { $GodotBin = $env:GODOT_BIN }
+if (-not $GodotBin -and $env:GODOT_EXE) { $GodotBin = $env:GODOT_EXE }
+if (-not $GodotBin -and $env:LOCALAPPDATA) {
+    # Eklenti oyunlara tek başına kopyalanır, tools/find_godot.ps1 burada olmayabilir: kurulu en yeni kararlı sürüm.
+    $roots = @(Join-Path $env:LOCALAPPDATA "Programs\Godot")
+    $roots += @(Get-ChildItem -Path (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages") -Directory -Filter "GodotEngine.GodotEngine*" -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    $GodotBin = Get-ChildItem -LiteralPath $roots -Recurse -Depth 2 -File -Filter "Godot_v*.exe" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^Godot_v(\d+(?:\.\d+){1,3})-stable_(mono_)?win.*?(_console)?\.exe$' } |
+        ForEach-Object { [pscustomobject]@{ Path = $_.FullName; Version = [version]$matches[1]; Standard = -not $matches[2]; Console = [bool]$matches[3] } } |
+        Sort-Object Version, Standard, Console -Descending | Select-Object -First 1 -ExpandProperty Path
+}
 if (-not $GodotBin) {
     $cmd = Get-Command godot.exe, godot -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cmd) { $GodotBin = $cmd.Source }

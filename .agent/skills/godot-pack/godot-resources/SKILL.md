@@ -1,7 +1,7 @@
 ---
 name: godot-resources
 description: >
-  Design data-driven Godot 4.7 games with custom Resource classes: define typed
+  Design data-driven Godot 4.8 games with custom Resource classes: define typed
   data with class_name + @export, save/load .tres/.res files, instance and duplicate
   resources, and load on demand with ResourceLoader (incl. threaded loading). Use
   when modeling items/stats/configs as data in a Godot project, creating .tres
@@ -11,7 +11,7 @@ description: >
 # Godot Resources (4.x)
 
 Model game data as reusable, Inspector-editable `Resource` objects instead of hard-coded
-values, and load/save them as `.tres`/`.res`. Targets **Godot 4.7**.
+values, and load/save them as `.tres`/`.res`. Targets **Godot 4.8**.
 
 ## When to use
 

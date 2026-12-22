@@ -1,7 +1,7 @@
 ---
 name: godot-export
 description: >
-  Export and build a Godot 4.7 project for distribution: install export templates,
+  Export and build a Godot 4.8 project for distribution: install export templates,
   define export presets (Windows/macOS/Linux/Web/Android), run headless command-line
   exports for CI, and handle web (HTML5) COOP/COEP and dedicated-server/headless
   builds. Use when exporting a Godot game, configuring export_presets.cfg, building
@@ -11,7 +11,7 @@ description: >
 # Godot Export & Builds (4.x)
 
 Turn a project into runnable platform builds via export presets and the command line, and
-handle the web/dedicated-server gotchas. Targets **Godot 4.7**.
+handle the web/dedicated-server gotchas. Targets **Godot 4.8**.
 
 ## When to use
 
@@ -109,8 +109,12 @@ func _ready() -> void:
 - **Missing resources in the build.** Non-resource files (e.g. external `.json`, `.txt`)
   are not auto-included — add them via the preset's *Resources > Filters to export
   non-resource files* (e.g. `*.json`).
-- **Android export needs setup**: Android SDK/JDK paths in Editor Settings, a debug or
+- **Android export needs setup**: the Android SDK and JDK (since 4.8 *Project > Setup Android
+  Build...* downloads and configures both; otherwise set their paths in Editor Settings), a debug or
   release **keystore**, and the `INTERNET` permission for networked games.
+- **Custom Android build edits land in the wrong place after upgrading to 4.8** → the
+  `res://android/build` layout changed: `GodotApp.java` is now under
+  `dataLib/src/main/java/com/godot/game/` and `res` is `dataLib/src/main/res`.
 - **macOS/iOS distribution requires signing/notarization**; unsigned macOS apps are
   blocked by Gatekeeper.
 - **Debug vs release.** `--export-debug` enables remote debugging and debug checks; ship

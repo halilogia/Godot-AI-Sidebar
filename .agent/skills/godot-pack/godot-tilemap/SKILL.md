@@ -1,18 +1,18 @@
 ---
 name: godot-tilemap
 description: >
-  Build and edit tile-based 2D levels in Godot 4.7 with TileMapLayer and TileSet:
+  Build and edit tile-based 2D levels in Godot 4.8 with TileMapLayer and TileSet:
   paint layers, set up collision/navigation/custom-data on tiles, autotile with
   terrain sets, and read/write cells from code (set_cell, get_cell_tile_data,
   local_to_map). Use when working with TileMapLayer nodes, .tres TileSets, autotiling,
   or migrating a deprecated TileMap node to TileMapLayer.
 ---
 
-# Godot TileMap (4.7 TileMapLayer)
+# Godot TileMap (4.8 TileMapLayer)
 
 Author tile-based levels with `TileMapLayer` + `TileSet`, add per-tile collision and
 custom data, autotile with terrains, and manipulate cells at runtime. Targets
-**Godot 4.7**, where `TileMapLayer` replaces the now-deprecated `TileMap` node.
+**Godot 4.8**, where `TileMapLayer` replaces the now-deprecated `TileMap` node.
 
 ## When to use
 

@@ -108,8 +108,10 @@ Ayrı bir yerel süreç; eklentiye aynı köprü üzerinden (bugünkü MCP uç n
 
 ### Motor sürümü politikası
 
-Geliştirme Godot **4.7.2-stable** üzerinde sürer. Godot 4.8 **stable** çıktığında (resmi tahmin 2026 Q4) bir kez uyumluluk değerlendirmesi yapılır: özellikle editör / eklenti API'si (dock yapısındaki değişiklikler), editör içi oyun görünümü ve eklentiye yarayacak yeni API'ler. Değerliyse taşınır ve sonra motor tabanı dondurulur; sonraki sürümler (4.9+) ancak somut bir ihtiyaç için izlenir. Fork bugünkü bir hedef değildir; ürün motorda değişiklik gerektirdiği gün değerlendirilir. (4.8 içeriğine dair notlar dış kaynaklıdır ve stable sürümle doğrulanacaktır.)
-
+2026-12-22'de kullanıcı kararıyla Godot **4.8-stable**'a geçildi (önceki taban 4.7.2). Motor tabanı burada dondurulur; sonraki sürümler (4.9+) ancak somut bir ihtiyaç için izlenir. Fork bugünkü bir hedef değildir; ürün motorda değişiklik gerektirdiği gün değerlendirilir. Eklentiyi ilgilendiren, resmî kaynakla doğrulanmış 4.8 değişiklikleri (ayrıntı: `docs/KNOWLEDGE.md`):
+* **Editör API'si:** ana ekranlar artık dock; `get_editor_main_screen()` kullanımdan kalktı ve gerçek ana ekranı döndürmez, `ScriptEditor` artık `EditorDock`'tan türer. Eklenti, kullanımdan kalkan `add_control_to_dock()` yerine `EditorDock` + `add_dock()` kullanır. 4.8'de `verify.ps1` yeşil (970 doğrulama), gerçek editör duman testi 22/22.
+* **GDScript ve `ClassDB`:** betik kendi iç sınıfından türeyemez, `self.free()` hata verir, `onready_with_cast` uyarısı eklendi, `ClassDB.can_instantiate()` betik sınıflarını tanımaz.
+* **Oyun görünümü ve yeni API'ler:** yeni projelerde oyun varsayılan olarak editöre gömülü açılır, `Alt + Enter` yerleşik tam ekran kısayoludur; `Trail3D`, bulanık arama API'si ve `Control` ses tema öğeleri eklendi.
 
 - [x] **v3.0 köprü MVP:** Editör içinde MCP Streamable HTTP uç noktası (`core/bridge/`), yalnız `127.0.0.1`, Bearer token, tarayıcı kökenli istek reddi, `/mcp on|off` komutu ve hazır `claude mcp add` komutu. Okuma, `validate_script`, `sync_project`, oyunu çalıştırma / durdurma, runtime hataları ve ağacı, ekran görüntüleri (21 araç). Her çağrı `ToolManager` + PermissionPolicy + PathPolicy'den geçer.
 - [x] **v3.0 Claude Code bağlantı uyumluluğu:** Claude Code 2.1.226'nın kendi MCP istemcisi köprüye bağlandı (`claude mcp list` → ✔ Connected); `initialize` (2025-11-25) → `notifications/initialized` → `tools/list` akışı proxy kaydıyla doğrulandı (bkz. `docs/KNOWLEDGE.md`).

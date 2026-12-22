@@ -1,6 +1,6 @@
 ---
 name: godot-sidebar-workflow
-description: Godot Engine 4.7+ architecture standards, Undo/Redo safety, headless test pipelines, and MCP bridge rules for Godot AI Sidebar.
+description: Godot Engine 4.8+ architecture standards, Undo/Redo safety, headless test pipelines, and MCP bridge rules for Godot AI Sidebar.
 ---
 
 # 🤖 Godot AI Sidebar Workflow & Guidelines
@@ -10,7 +10,7 @@ This skill defines the development standards, architectural boundaries, and veri
 ---
 
 ## 🎯 1. Project Purpose & Target
-* **Target Engine:** Godot Engine 4.7+ (GDScript 2.0).
+* **Target Engine:** Godot Engine 4.8+ (GDScript 2.0).
 * **Mission:** Embedded Godot editor assistant with complete Undo/Redo (Ctrl+Z) safety, live SSE streaming, and autonomous tool workflows.
 
 ---

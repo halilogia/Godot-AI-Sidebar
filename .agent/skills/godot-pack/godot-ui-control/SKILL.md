@@ -1,7 +1,7 @@
 ---
 name: godot-ui-control
 description: >
-  Build Godot 4.7 user interfaces with Control nodes: anchors and offsets for
+  Build Godot 4.8 user interfaces with Control nodes: anchors and offsets for
   responsive layout, Container nodes (VBox/HBox/Grid/Margin) for automatic
   arrangement, Theme resources for consistent styling, and keyboard/gamepad focus
   navigation. Use when laying out a HUD, menu, or UI in a Godot project, working
@@ -11,7 +11,7 @@ description: >
 # Godot UI / Control nodes (4.x)
 
 Lay out responsive UI with `Control` anchors and `Container` nodes, style it with a
-`Theme`, and make it navigable by keyboard and gamepad. Targets **Godot 4.7**.
+`Theme`, and make it navigable by keyboard and gamepad. Targets **Godot 4.8**.
 
 ## When to use
 
@@ -109,6 +109,12 @@ func _ready() -> void:
 - **Focus lost on gamepad.** If nothing is focused, directional input does nothing. Call
   `grab_focus()` on an initial control and ensure `focus_mode` is `FOCUS_ALL` (`FOCUS_CLICK`
   is mouse-only, `FOCUS_NONE` never focuses).
+- **Arrow keys / gamepad jump to a different button than in an older project** → projects created
+  in 4.8 use the *Balloon* focus strategy, upgraded ones keep *Legacy*
+  (`gui/common/auto_focus_strategy`). Set explicit focus neighbors where the order matters.
+- **Alt+Enter toggles fullscreen although you never added it** → 4.8 has a built-in
+  `ui_toggle_fullscreen` action. Remove your own toggle and rebind that action, or turn off
+  `display/window/size/enable_toggle_fullscreen_shortcut`.
 - **Theme vs theme override.** A `Theme` resource styles a whole subtree; `add_theme_*`
   overrides one node. Overusing per-node overrides defeats centralized theming.
 - **`rect_*` properties are renamed.** Godot 3's `rect_size`/`rect_position`/`rect_min_size`

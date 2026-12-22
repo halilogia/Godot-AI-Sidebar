@@ -88,5 +88,16 @@ static func run() -> Dictionary:
 		failed += 1
 		errors.append("T6 migrate: " + str(mig.keys()))
 
+	# T7 Dokunulmamış Godot 4.7 varsayılan istemi 4.8'e geçer; kullanıcının düzenlediği istem değişmez.
+	var def_prompt: String = AISidebarConfig.DEFAULT_CONFIG["system_prompt"]
+	var old_prompt := def_prompt.replace("Godot 4.8", "Godot 4.7")
+	var up := AISidebarConfig.migrate({"config_version": 3, "system_prompt": old_prompt})
+	var kept := AISidebarConfig.migrate({"config_version": 3, "system_prompt": old_prompt + " özel"})
+	if old_prompt != def_prompt and up["system_prompt"] == def_prompt and kept["system_prompt"] == old_prompt + " özel":
+		passed += 1
+	else:
+		failed += 1
+		errors.append("T7 default prompt upgrade")
+
 	_clean()
 	return {"name": "ConfigSafetyTests", "passed": passed, "failed": failed, "errors": errors}

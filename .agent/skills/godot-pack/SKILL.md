@@ -10,7 +10,7 @@ This bundle directory contains specialized reference modules for Godot 4 develop
 - `godot-3d-lighting` — WorldEnvironment, DirectionalLight3D, SDFGI, LightmapGI
 - `godot-audio` — AudioServer, buses, spatial 3D/2D audio
 - `godot-camera-systems` — Camera2D/3D smoothing, phantom camera, trauma shake
-- `godot-csharp` — Godot 4 .NET 8 C# bindings, signals, exports
+- `godot-csharp` — Godot 4 .NET 10 C# bindings, signals, exports
 - `godot-debugging-profiling` — Profiler, monitors, frame time analysis
 - `godot-export-builds` — Export presets, headless CI builds, PCK signing
 - `godot-gdscript-headless-testing` — Headless test runners, GUT/GdUnit4 patterns

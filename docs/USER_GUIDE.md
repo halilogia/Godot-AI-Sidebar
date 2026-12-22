@@ -29,7 +29,7 @@ Bu kılavuzun kısa hali eklentinin içinde de var: panelin başlığındaki **Y
 2. `addons/godot_sidebar_ai/` klasörünü oyun projenizin `addons/` klasörüne kopyalayın.
 3. Godot'ta **Project → Project Settings → Plugins** sekmesinde **Godot AI Sidebar**'ı etkinleştirin. Panel sağ tarafta açılır.
 
-Gereksinim: Godot 4.7 veya üstü.
+Gereksinim: Godot 4.8 veya üstü.
 
 ## 2. Yapay zekâ kaynağı (sağlayıcı)
 

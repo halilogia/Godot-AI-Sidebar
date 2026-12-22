@@ -1,7 +1,7 @@
 ---
 name: godot-physics
 description: >
-  Use Godot 4.7 physics bodies and detection in 2D and 3D: RigidBody, StaticBody,
+  Use Godot 4.8 physics bodies and detection in 2D and 3D: RigidBody, StaticBody,
   Area, and CharacterBody; collision layers vs masks; contact/overlap signals; and
   raycasts (RayCast nodes and direct space-state queries). Use when configuring
   collision layers/masks, detecting overlaps with Area2D/Area3D, applying forces to a
@@ -13,7 +13,7 @@ description: >
 
 Pick the right physics body, wire up collision layers/masks, detect overlaps, and cast
 rays. Concepts apply to both 2D and 3D (swap the `2D`/`3D` suffix). Targets
-**Godot 4.7**. In 3D, projects created with Godot 4.6 or later run **Jolt Physics** by
+**Godot 4.8**. In 3D, projects created with Godot 4.6 or later run **Jolt Physics** by
 default; older projects keep **GodotPhysics3D** unless someone switched them. 2D always
 uses Godot's own 2D engine.
 
@@ -113,6 +113,10 @@ func ground_under(global_from: Vector2) -> Dictionary:
     query.collision_mask = 1                 # only layer 1
     return space.intersect_ray(query)        # {} if nothing hit, else collider/position/normal
 ```
+
+For many queries per tick, 4.8 adds non-allocating variants that fill a reusable result object
+and return `bool`, e.g. `space.intersect_ray_into(query, result)` with a
+`PhysicsIntersectRayResult3D` (`...2D` in 2D).
 
 ## Pitfalls
 

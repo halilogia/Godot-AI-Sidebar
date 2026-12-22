@@ -199,10 +199,12 @@ var seen_local: Vector2 = Vector2(-1, -1)
 var seen_event: Vector2 = Vector2(-1, -1)
 var seen_global: Vector2 = Vector2(-1, -1)
 var clicks: int = 0
+var seen_size: Vector2 = Vector2.ZERO
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed:
 		clicks += 1
+		seen_size = get_viewport_rect().size
 		seen_local = get_local_mouse_position()
 		seen_global = get_global_mouse_position()
 		seen_event = e.position
@@ -219,12 +221,15 @@ func _input(e: InputEvent) -> void:
 	var node_info: Dictionary = data.get("node", data)
 	var vars: Dictionary = node_info.get("script_vars", {}) if node_info.get("script_vars") is Dictionary else {}
 	var clicks: int = vars.get("clicks", 0)
-	var want := Vector2(0.25 * 1152.0, 0.5 * 648.0)
+	# Beklenen konum oyunun GERÇEK görünüm boyutundan: Oyun sekmesine gömülü pencere editör dar olunca
+	# 1152x648'in altına küçülür (stretch kapalıyken görünüm de küçülür).
+	var size := _vec(str(vars.get("seen_size", "")))
+	var want := Vector2(0.25 * size.x, 0.5 * size.y)
 	var got_event := _vec(str(vars.get("seen_event", "")))
 	var got_local := _vec(str(vars.get("seen_local", "")))
 	var got_global := _vec(str(vars.get("seen_global", "")))
 	var near := got_event.distance_to(want) < 3.0 and got_local.distance_to(want) < 3.0 and got_global.distance_to(want) < 3.0
-	_check.call("i10_click_position_matches_mouse_position", _ok(click) and clicks >= 1 and near, "want=%s event=%s local=%s global=%s" % [want, got_event, got_local, got_global])
+	_check.call("i10_click_position_matches_mouse_position", _ok(click) and clicks >= 1 and size.x > 100.0 and size.y > 100.0 and near, "size=%s want=%s event=%s local=%s global=%s" % [size, want, got_event, got_local, got_global])
 	await _tool("stop_game", {})
 	await _wait(0.5)
 

@@ -1,7 +1,7 @@
 ---
 name: godot-nodes-scenes
 description: >
-  Structure a Godot 4.7 project with the scene tree and node composition: build
+  Structure a Godot 4.8 project with the scene tree and node composition: build
   reusable scenes, instance PackedScenes at runtime, navigate the tree safely,
   and register autoload singletons. Use when designing .tscn scenes, deciding how
   to split nodes, spawning instances with instantiate(), wiring autoloads, or
@@ -11,7 +11,7 @@ description: >
 # Godot Nodes & Scenes (4.x)
 
 Compose games from nodes and scenes, instance them at runtime, and access the tree
-without crashing on freed or missing nodes. Targets **Godot 4.7**.
+without crashing on freed or missing nodes. Targets **Godot 4.8**.
 
 ## When to use
 

@@ -1,7 +1,7 @@
 ---
 name: godot-multiplayer
 description: >
-  Build networked games with Godot 4.7 high-level multiplayer: set up an
+  Build networked games with Godot 4.8 high-level multiplayer: set up an
   ENetMultiplayerPeer server/client, define RPCs with the @rpc annotation
   (call via rpc()/rpc_id()), set per-node multiplayer authority, and replicate
   state with MultiplayerSpawner and MultiplayerSynchronizer. Use when adding
@@ -12,7 +12,7 @@ description: >
 # Godot Multiplayer (4.x high-level)
 
 Connect peers, call functions remotely with `@rpc`, assign authority, and replicate state
-with `MultiplayerSpawner`/`MultiplayerSynchronizer`. Targets **Godot 4.7** (ENet). Treat
+with `MultiplayerSpawner`/`MultiplayerSynchronizer`. Targets **Godot 4.8** (ENet). Treat
 all client input as untrusted; keep the server authoritative.
 
 ## When to use

@@ -601,6 +601,8 @@ static func _take_viewport_screenshot(args: Dictionary) -> Dictionary:
 		# Modelin editör görünümünü değiştirecek aracı yok (benchmark: 7 kez aynı hata): ilgili görünüm burada
 		# açılır; ilk kare çizilince ikinci çağrı görüntüyü alır.
 		var view := "3D" if vp_type_str == "3d" else "2D"
+		# 4.8'de deprecated, ama önerilen get_dock_by_name(view).make_visible() Betik ekranı açıkken hiçbir şey
+		# yapmaz (allow_switch_screen=false; 4.8.stable'da denendi): zorla geçiş yalnız bu çağrıda var.
 		EditorInterface.set_main_screen_editor(view)
 		return AISidebarToolResult.err("VIEWPORT_NOT_VISIBLE", "The %s viewport was not visible (image %dx%d). The editor has just been switched to the %s view: call take_viewport_screenshot again (or use take_runtime_screenshot for the running game)." % [vp_type_str, img.get_width(), img.get_height(), view])
 

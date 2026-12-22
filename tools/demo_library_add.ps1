@@ -75,7 +75,7 @@ try {
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $readme = Join-Path $Lib "README.md"
 if (-not (Test-Path $readme)) {
-    $head = "# Demo kütüphanesi`n`nHer demo, boş bir projede tek bir istemle **Godot AI Sidebar ajanının kendisi** tarafından yazıldı (``tools/demo_bench.ps1``); insan eli değmedi. İstem ve ölçüm her demonun ``BENCH/`` klasöründe.`n`nAçmak için: klasörü Godot 4.7'de aç ve eklentiyi ``scripts/sync-example.ps1`` ile bağla.`n`n| Tür | İstem | Süre | Adım | Araç | Tarih |`n|---|---|---|---|---|---|`n"
+    $head = "# Demo kütüphanesi`n`nHer demo, boş bir projede tek bir istemle **Godot AI Sidebar ajanının kendisi** tarafından yazıldı (``tools/demo_bench.ps1``); insan eli değmedi. İstem ve ölçüm her demonun ``BENCH/`` klasöründe.`n`nAçmak için: klasörü Godot 4.8'de aç ve eklentiyi ``scripts/sync-example.ps1`` ile bağla.`n`n| Tür | İstem | Süre | Adım | Araç | Tarih |`n|---|---|---|---|---|---|`n"
     [IO.File]::WriteAllText($readme, $head, $utf8)
 }
 $prompt = (Get-Content (Join-Path $bench "prompt.txt") -Raw -Encoding UTF8).Trim()

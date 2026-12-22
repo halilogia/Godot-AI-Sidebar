@@ -1,7 +1,7 @@
 ---
 name: godot-3d-essentials
 description: >
-  Set up a Godot 4.7 3D scene: Node3D transforms, Camera3D, lighting
+  Set up a Godot 4.8 3D scene: Node3D transforms, Camera3D, lighting
   (DirectionalLight3D/OmniLight3D), WorldEnvironment for sky/ambient/tonemap/post,
   MeshInstance3D materials, and GridMap for tile-based 3D levels. Use when building
   a 3D scene in a Godot project, placing cameras/lights, configuring environment and
@@ -11,7 +11,7 @@ description: >
 # Godot 3D Essentials (4.x)
 
 Assemble a working 3D scene: transforms, camera, lights, environment/post, materials, and
-`GridMap` blockouts. Targets **Godot 4.7**.
+`GridMap` blockouts. Targets **Godot 4.8**.
 
 ## When to use
 

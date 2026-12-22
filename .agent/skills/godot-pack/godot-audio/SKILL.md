@@ -1,7 +1,7 @@
 ---
 name: godot-audio
 description: >
-  Play and mix audio in Godot 4.7: AudioStreamPlayer (2D/3D variants), audio buses
+  Play and mix audio in Godot 4.8: AudioStreamPlayer (2D/3D variants), audio buses
   with volume/mute and effects, music vs SFX routing, db/linear volume, and precise
   sync-to-beat playback timing. Use when playing sounds or music in a Godot project,
   routing AudioStreamPlayer nodes to buses, adjusting bus volume via AudioServer, or
@@ -11,7 +11,7 @@ description: >
 # Godot Audio (4.x)
 
 Play SFX and music, route them through buses, control volume in decibels, and time
-gameplay to the beat. Targets **Godot 4.7**.
+gameplay to the beat. Targets **Godot 4.8**.
 
 ## When to use
 

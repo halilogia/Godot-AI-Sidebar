@@ -7,6 +7,10 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
 ---
 
+## [Unreleased] - 2026-12-22
+
+- **Godot 4.8-stable geçişi:** motor tabanı 4.7.2'den 4.8'e alındı (CI, proje şablonları, skill'ler, belgeler, sistem istemi). Dock, kullanımdan kalkan `add_control_to_dock` yerine `EditorDock` kullanıyor; değiştirilmemiş eski varsayılan sistem istemi otomatik yükseliyor. Godot arayan betikler ve MCP proxy artık WinGet ile `%LOCALAPPDATA%\Programs\Godot` arasından en yeni kararlı sürümü seçiyor. Oyuna gömülü pencere boyutunu varsayan editör testi ve dış proje betiklerini kırık sayan yol testi düzeltildi. Doğrulama (4.8 headless): `verify.ps1` yeşil, 129 paket / 970 doğrulama; `tools/editor_smoke.ps1` 22/22.
+
 ## [3.2.0] - 2026-12-21 (Three.js Forge, run_headless_tests, güvenlik ve test sertleştirmesi)
 
 Bu sürüm [3.1.0] sonrası biriken tüm değişiklikleri içerir. Özet: Three.js Forge çevrimdışı 3B varlık hattı (`tools/three_forge/`: `init` / `bake` / `watch` / `preview` / `status`, dört MCP aracı, `godot-threejs-forge` skill'i), `run_headless_tests` aracı, `godot-2d-pixel-lighting` skill'i (toplam 13 yerleşik skill), oyun oynanış test sürücüsü, UI önce/sonra ve headless UI denetim araçları, MCP köprüsünün 2026-07-28 uyumu ve güvenlik / test koşucu sertleştirmesi. Temiz checkout doğrulaması (Godot 4.7.2 headless): `typecheck.ps1` 309/309 GDScript + 4/4 sahne; `verify.ps1` yeşil — uyarı cırcırı 75 dosyada 3557 uyarı (baseline'a göre 37 azalma), birim testleri 129 suite / 969 assertion; `node tests/test_three_forge_mcp.mjs` 7/7 PASS. İlk açılışta `godot --headless --editor --quit --path .` ile `.godot` sınıf önbelleği oluşturulur (CI'daki içe aktarma adımı).

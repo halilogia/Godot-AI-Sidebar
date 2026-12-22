@@ -1,10 +1,10 @@
 # 🧠 Project Knowledge Base (Godot AI Core)
 
-Bu dosya, Godot 4.7 motor özellikleri, GDScript 2.0 kuralları, 9Router/LLM protokolleri, eklenti mimarisi ve geliştirme esnasında öğrenilen kritik teknik bilgileri içerir.
+Bu dosya, Godot 4.8 motor özellikleri, GDScript 2.0 kuralları, 9Router/LLM protokolleri, eklenti mimarisi ve geliştirme esnasında öğrenilen kritik teknik bilgileri içerir.
 
 ---
 
-## ⚙️ Godot 4.7 & Motor Özellikleri
+## ⚙️ Godot 4.8 & Motor Özellikleri
 
 1. **EditorInterface Singleton:**
    * Godot 4.3 ve sonrasında `EditorInterface` global bir singleton'dır. `EditorPlugin.get_editor_interface()` yerine doğrudan `EditorInterface.get_edited_scene_root()` veya `EditorInterface.get_selection()` çağrılabilir.
@@ -14,6 +14,13 @@ Bu dosya, Godot 4.7 motor özellikleri, GDScript 2.0 kuralları, 9Router/LLM pro
 3. **ClassDB:**
    * Bir düğüm sınıfının geçerliliği `ClassDB.class_exists(class_name)` ile kontrol edilir.
    * Örnekleme `ClassDB.instantiate(class_name)` ile yapılır.
+   * 4.8'den beri `ClassDB.can_instantiate()` betik sınıflarını (`class_name`) tanımaz: hata basar ve `false` döner. Onlar için `ProjectSettings.get_global_class_list()` kullanılır.
+4. **4.7 → 4.8 farkları** (kaynak: [resmî geçiş rehberi](https://docs.godotengine.org/en/4.8/tutorials/migrating/upgrading_to_godot_4.8.html); *ölçüldü* yazanlar 4.8-stable headless'ta denendi, 2026-12-22):
+   * Ana ekranlar artık dock: `EditorInterface.get_editor_main_screen()` kullanımdan kalktı ve gerçek ana ekranı döndürmez. `ScriptEditor`, `PanelContainer` yerine `EditorDock`'tan türer (ölçüldü).
+   * `add_control_to_dock()` / `remove_control_from_docks()` duruyor ama kullanımdan kalkmış (4.7'de de öyleydi); yerine `EditorDock` + `add_dock()` / `remove_dock()`.
+   * Betik kendi iç sınıfından türeyemez ve `self.free()` ayrıştırma hatasıdır (ölçüldü).
+   * Yeni uyarı `onready_with_cast` ve yorum yerine yazılan `"""metin"""` için `standalone_expression`; ikisinin varsayılanı 1 (ölçüldü). Uyarı cırcırının sayısını değiştirebilir.
+   * Yeni projelerde varsayılanlar değişti: odak stratejisi *Balloon*, odak dışı pencerede gamepad yok sayılır, çok yansımalı ortam örtmesi (multi-bounce occlusion) açık, oyun editöre gömülü açılır. Yerleşik `Alt + Enter` tam ekran kısayolu var.
 
 ---
 

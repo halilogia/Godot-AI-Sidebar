@@ -39,7 +39,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 New-Item -ItemType Directory -Force $Out | Out-Null
 # _bench içeriği Godot'ya içe aktarılmasın.
 New-Item -ItemType File (Join-Path $Out ".gdignore") | Out-Null
-$projectGodot = "config_version=5`n`n[application]`n`nconfig/name=`"$Name`"`nconfig/features=PackedStringArray(`"4.7`")`n`n[editor_plugins]`n`nenabled=PackedStringArray(`"res://addons/godot_sidebar_ai/plugin.cfg`")`n"
+$projectGodot = "config_version=5`n`n[application]`n`nconfig/name=`"$Name`"`nconfig/features=PackedStringArray(`"4.8`")`n`n[editor_plugins]`n`nenabled=PackedStringArray(`"res://addons/godot_sidebar_ai/plugin.cfg`")`n"
 [IO.File]::WriteAllText((Join-Path $Project "project.godot"), $projectGodot, $utf8)
 New-Item -ItemType Directory (Join-Path $Project "addons") | Out-Null
 # Eklentinin KOPYASI (junction değil): çalıştırma, depodaki testlerden (ConfigSafetyTests config.json'ı

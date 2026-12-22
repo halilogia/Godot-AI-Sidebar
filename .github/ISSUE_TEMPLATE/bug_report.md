@@ -39,7 +39,7 @@ act on; the fields below are what actually makes a bug reproducible.
 | | |
 | :--- | :--- |
 | **Plugin version** | <!-- e.g. 2.7.0 (see addons/godot_sidebar_ai/plugin.cfg) --> |
-| **Godot version** | <!-- e.g. 4.7.2-stable --> |
+| **Godot version** | <!-- e.g. 4.8-stable --> |
 | **OS** | <!-- e.g. Windows 11 24H2 --> |
 | **Provider type** | <!-- openai_compatible (9Router / OpenRouter / Ollama / LM Studio) or antigravity_cli --> |
 | **Model** | <!-- e.g. gemini-3.8-flash-low, "a" alias, ... --> |

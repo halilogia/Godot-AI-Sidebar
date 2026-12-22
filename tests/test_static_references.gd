@@ -30,6 +30,18 @@ static func _collect(path: String, out: Array) -> void:
 	for d in dir.get_directories():
 		_collect(path.path_join(d), out)
 
+## tools/ altındaki bazı yardımcılar başka bir oyunun projesinde koşar (--path <oyun>); res:// yolları
+## o oyuna aittir. Yalnız tools/ içinde ve ilk 5 satırda proje adıyla işaretlenmişse muaftır.
+const FOREIGN_MARK = "## Dış proje betiği:"
+
+static func is_foreign(path: String, source: String) -> bool:
+	if not path.begins_with("res://tools/"):
+		return false
+	for line in source.split("\n").slice(0, 5):
+		if line.begins_with(FOREIGN_MARK) and not line.trim_prefix(FOREIGN_MARK).strip_edges().is_empty():
+			return true
+	return false
+
 ## Kaynak metindeki sabit (pre)load yollarından diskte olmayanları döndürür (saf).
 static func missing_load_paths(sources: Dictionary) -> Array:
 	var re = RegEx.create_from_string("\\b(?:pre)?load\\(\\s*\"(res://[^\"]+)\"\\s*\\)")
@@ -97,10 +109,14 @@ static func run() -> Dictionary:
 		_collect(d, files)
 	var sources: Dictionary = {}
 	for f in files:
-		sources[f] = FileAccess.get_file_as_string(f)
+		var text = FileAccess.get_file_as_string(f)
+		if not is_foreign(f, text):
+			sources[f] = text
 	var missing = missing_load_paths(sources)
 	# Kendini sınar: uydurma yol yakalanmalı, var olan yol yakalanmamalı.
 	var self_check = missing_load_paths({"x.gd": "const A = preload(\"res://__nope__/a.gd\")\nvar b = load(\"res://tests/test_runner.gd\")"}) == ["x.gd -> res://__nope__/a.gd"]
+	self_check = self_check and is_foreign("res://tools/x.gd", FOREIGN_MARK + " Borda") \
+			and not is_foreign("res://tools/x.gd", FOREIGN_MARK) and not is_foreign("res://addons/x.gd", FOREIGN_MARK + " Borda")
 	if files.size() > 100 and self_check and missing.is_empty():
 		passed += 1
 	else:

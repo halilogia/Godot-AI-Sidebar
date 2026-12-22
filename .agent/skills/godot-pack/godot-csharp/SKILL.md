@@ -1,7 +1,7 @@
 ---
 name: godot-csharp
 description: >
-  Use C#/.NET in Godot 4.7: partial classes extending nodes, the PascalCase lifecycle
+  Use C#/.NET in Godot 4.8: partial classes extending nodes, the PascalCase lifecycle
   (_Ready/_Process/_PhysicsProcess), [Export] fields, [Signal] delegates as C# events,
   type-safe node lookup, and calling between C# and GDScript. Use when writing Godot game code in
   C# (.cs files, .csproj), needing the Godot .NET build, converting GDScript patterns
@@ -11,7 +11,7 @@ description: >
 # Godot C# / .NET (4.x)
 
 Write Godot game code in C#: node subclasses, the engine lifecycle, exports, signals as
-events, and GDScript interop. Targets **Godot 4.7 (.NET / C#)** and **.NET 8**.
+events, and GDScript interop. Targets **Godot 4.8 (.NET / C#)** and **.NET 10**.
 
 ## When to use
 
@@ -24,8 +24,8 @@ the **Godot .NET build** + the .NET SDK installed; the standard build can't run 
 
 ## Core workflow
 
-1. **Use the Godot .NET editor build** and install a .NET SDK: 8 or later, and 9 or later if
-   you export to Android. Creating the first C#
+1. **Use the Godot .NET editor build** and install the .NET SDK, 10 or later (4.8 raised the
+   minimum from .NET 8; Visual Studio users need Visual Studio 2026). Creating the first C#
    script generates a `.csproj`/`.sln`. Build with the editor or `dotnet build`.
 2. **Every node script is a `partial` class** extending a Godot type (the source generator
    relies on `partial`). The file/class name should match the node script.
@@ -150,8 +150,9 @@ private void OnDied() => GD.Print("entity died");
   copy (`var v = Velocity; v.X = ...; Velocity = v;`); editing `Velocity.X` directly won't
   compile/persist.
 - **Needs the .NET build + SDK.** The non-.NET editor can't run C#; a missing .NET SDK
-  causes build failures. Godot 4.7 projects target `net8.0`, but the generated `.csproj`
-  switches to `net9.0` for Android, so Android exports fail without the .NET 9 SDK.
+  causes build failures. Godot 4.8 projects target `net10.0`, Android included. A project
+  from 4.7 or earlier still says `net8.0` (`net9.0` for Android) in its `.csproj`; raise both
+  to `net10.0` when upgrading.
 - **`QueueFree()` vs `Free()`** — same rules as GDScript; prefer `QueueFree()`. Disposed
   objects throw `ObjectDisposedException` if used after freeing.
 - **C# projects cannot export to the web** in Godot 4 — keep web builds in GDScript.

@@ -92,7 +92,7 @@ static func run() -> Dictionary:
 	var on_err = func(err: String):
 		captured_errors.append(err)
 	prov.error_occurred.connect(on_err)
-	var dummy_img = Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	var dummy_img = Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
 	var dummy_vi = preload("res://addons/godot_sidebar_ai/core/types/vision_input.gd").from_image(dummy_img)
 	prov.send_multimodal_chat([], [], [dummy_vi])
 	if captured_errors.size() > 0 and "desteklememektedir" in captured_errors[0]:

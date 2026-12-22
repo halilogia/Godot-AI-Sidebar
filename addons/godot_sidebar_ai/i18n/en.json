@@ -79,7 +79,7 @@
   "dialog_params": "Parameters: {args}",
   "dialog_permanent_warning": "This action will make a permanent change to a scene or file.",
   "welcome_title": "Godot AI Assistant",
-  "welcome_desc": "Fully integrated with Godot 4.7. It can generate files and code, manage scenes, debug live and clarify architecture.\n\nPick one of the quick-start tasks below or type your question directly in the box below:",
+  "welcome_desc": "Fully integrated with Godot 4.8. It can generate files and code, manage scenes, debug live and clarify architecture.\n\nPick one of the quick-start tasks below or type your question directly in the box below:",
   "hint_temperature": "Low: more consistent, repeatable code. High: more creative but more mistakes. If unsure, keep the default.",
   "hint_language": "Language of the plugin's menus and messages.",
   "hint_approval_mode": "Should the agent ask you before it writes or deletes files?",
