@@ -9,7 +9,9 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
 ## [Unreleased] - 2026-12-22
 
+- **Çift sürüm desteği (Godot 4.7.2 + 4.8):** en düşük desteklenen sürüm `4.7.2-stable`, önerilen `4.8-stable`. CI (`verify.yml`) iki sürümü matriste ayrı ayrı koşar. Sistem istemi ve `/review` artık sabit "4.8" yerine çalışan motorun sürümünü yazar (`{godot_version}` yer tutucusu); sürümü sabit yazan dokunulmamış eski varsayılan istem (4.7 / 4.8) otomatik geçer, düzenlenmiş istem değişmez. `project.godot` `config/features` değeri `4.7` oldu; belgeler ve rozetler güncellendi. Doğrulama (Windows, iki sürümde de): `verify.ps1` yeşil, 129 paket / 971 doğrulama; `tools/editor_smoke.ps1` 22/22.
 - **Godot 4.8-stable geçişi:** motor tabanı 4.7.2'den 4.8'e alındı (CI, proje şablonları, skill'ler, belgeler, sistem istemi). Dock, kullanımdan kalkan `add_control_to_dock` yerine `EditorDock` kullanıyor; değiştirilmemiş eski varsayılan sistem istemi otomatik yükseliyor. Godot arayan betikler ve MCP proxy artık WinGet ile `%LOCALAPPDATA%\Programs\Godot` arasından en yeni kararlı sürümü seçiyor. Oyuna gömülü pencere boyutunu varsayan editör testi ve dış proje betiklerini kırık sayan yol testi düzeltildi. Doğrulama (4.8 headless): `verify.ps1` yeşil, 129 paket / 970 doğrulama; `tools/editor_smoke.ps1` 22/22.
+- **Three.js Forge MCP güvenlik sertleştirmesi:** `three_forge_bake` custom pipeline'ları varsayılan olarak `allow_pipelines=false` ile atlıyor ve çıktıda `skipped` olarak raporluyor; `target`, `recipe`, pipeline `script`/`cwd` ve manifest `outDir`/`shadersDir` proje dizini dışına çıkamıyor. Custom pipeline'lar zaman aşımı ve 1 MB çıktı sınırıyla çalışıyor, zaman aşımında süreç ağacı sonlandırılıyor. `three_forge_*` MCP annotations ve `permission_policy.gd` risk kayıtları eklendi; `tests/test_three_forge_mcp.mjs` yeni vakalarla genişletildi.
 
 ## [3.2.0] - 2026-12-21 (Three.js Forge, run_headless_tests, güvenlik ve test sertleştirmesi)
 

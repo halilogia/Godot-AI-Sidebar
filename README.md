@@ -12,7 +12,7 @@ every change in Godot's own undo history, and can inspect the game *while it is
 running*.
 
 [![Version](https://img.shields.io/badge/version-3.2.0-478cbf)](#)
-[![Godot](https://img.shields.io/badge/Godot-4.8%2B-478cbf)](#)
+[![Godot](https://img.shields.io/badge/Godot-4.7.2%2B%20(4.8%20recommended)-478cbf)](#)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-headless%20typecheck%20%2B%20unit-brightgreen)](#testing)
 
@@ -523,7 +523,7 @@ The full breakdown — every layer, every class, and the complete file tree — 
 
 ## Tech Stack
 
-- **Engine & Language:** Godot 4.8+ (`Forward Plus`), GDScript (strict headless `preload()` pattern)
+- **Engine & Language:** Godot 4.7.2+, 4.8 recommended (`Forward Plus`), GDScript (strict headless `preload()` pattern)
 - **Editor & Runtime APIs:** `EditorPlugin`, `EditorUndoRedoManager`, `EditorDebuggerPlugin`, `EditorInterface`, `HTTPClient` (SSE streaming)
 - **LLM & Agent Protocols:** OpenAI-compatible Chat Completions (SSE + native tool calling), Antigravity CLI (`agy`), local HTTP MCP bridge (`2026-07-28` + `2025-03-26`–`2025-11-25`)
 - **Testing & Verification:** Headless GDScript static typecheck (`typecheck.ps1`) and unit/integration runner (`verify.ps1`, `tests/test_runner.gd`)
@@ -547,7 +547,7 @@ Godot-AI-Sidebar/
 ├── tools/                  # MCP proxy, Three.js Forge (three_forge/), capture/audit and helper scripts
 ├── typecheck.ps1           # Static GDScript compile & scene-load validator
 ├── verify.ps1              # One-command typecheck + full headless test suite
-└── project.godot           # Godot 4.8 project configuration
+└── project.godot           # Godot project configuration (4.7.2+)
 ```
 
 ---
@@ -616,8 +616,8 @@ Stated plainly, because you will find them anyway:
   thread. This is under active investigation.
 - **No vision via AGY CLI.** The `agy` stream-json interface does not accept
   image data. Use an OpenAI-compatible provider for image analysis.
-- **Godot 4.8+ only.** The plugin uses `EditorInterface` singleton APIs and is
-  not expected to work on 4.2 or earlier.
+- **Godot 4.7.2+ (4.8 recommended).** CI verifies `4.7.2-stable` and
+  `4.8-stable`; older versions are not tested or supported.
 - **GDScript projects only.** C# scripting is not supported.
 
 ---

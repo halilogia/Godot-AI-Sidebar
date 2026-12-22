@@ -6,6 +6,7 @@ class_name AISidebarSlashCommandManager
 ## Claude Code tarzı hızlı ajan işlemlerini (/help, /clear, /analyze, /inspect, /test, /run, /debug, /fix, /review, /explain)
 ## merkezi bir kayıt defteri üzerinden yönetir.
 
+const AISidebarConfig = preload("res://addons/godot_sidebar_ai/core/config/api_config.gd")
 const AISidebarPermissionPolicy = preload("res://addons/godot_sidebar_ai/core/security/permission_policy.gd")
 const AISidebarPathPolicy = preload("res://addons/godot_sidebar_ai/core/security/path_policy.gd")
 const AISidebarMcpBridgeControl = preload("res://addons/godot_sidebar_ai/core/bridge/mcp_bridge_control.gd")
@@ -534,7 +535,7 @@ static func _handle_fix(args: String, _context: Dictionary) -> Dictionary:
 static func _handle_review(_args: String, _context: Dictionary) -> Dictionary:
 	var prompt = "Son yapılan değişiklikleri şu 6 kriter açısından kapsamlıca incele:\n"
 	prompt += "1. Bug ve mantık riski\n"
-	prompt += "2. Godot 4.8 API uyumluluğu (GDScript 2.0)\n"
+	prompt += "2. Godot %s API uyumluluğu (GDScript 2.0)\n" % AISidebarConfig.engine_version()
 	prompt += "3. Runtime ve performans riski\n"
 	prompt += "4. Gereksiz karmaşıklık (overengineering)\n"
 	prompt += "5. Kırılmış sahne referansları ve geçersiz node path'leri\n"

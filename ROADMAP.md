@@ -108,7 +108,7 @@ Ayrı bir yerel süreç; eklentiye aynı köprü üzerinden (bugünkü MCP uç n
 
 ### Motor sürümü politikası
 
-2026-12-22'de kullanıcı kararıyla Godot **4.8-stable**'a geçildi (önceki taban 4.7.2). Motor tabanı burada dondurulur; sonraki sürümler (4.9+) ancak somut bir ihtiyaç için izlenir. Fork bugünkü bir hedef değildir; ürün motorda değişiklik gerektirdiği gün değerlendirilir. Eklentiyi ilgilendiren, resmî kaynakla doğrulanmış 4.8 değişiklikleri (ayrıntı: `docs/KNOWLEDGE.md`):
+2026-12-22'de kullanıcı kararıyla Godot **4.8-stable**'a geçildi (önceki taban 4.7.2). Aynı gün 4.7.2 desteği geri eklendi: en düşük sürüm **4.7.2-stable**, önerilen **4.8-stable**, CI ikisini de koşar. Sürüm aralığı burada dondurulur; sonraki sürümler (4.9+) ancak somut bir ihtiyaç için izlenir. Fork bugünkü bir hedef değildir; ürün motorda değişiklik gerektirdiği gün değerlendirilir. Eklentiyi ilgilendiren, resmî kaynakla doğrulanmış 4.8 değişiklikleri (ayrıntı: `docs/KNOWLEDGE.md`):
 * **Editör API'si:** ana ekranlar artık dock; `get_editor_main_screen()` kullanımdan kalktı ve gerçek ana ekranı döndürmez, `ScriptEditor` artık `EditorDock`'tan türer. Eklenti, kullanımdan kalkan `add_control_to_dock()` yerine `EditorDock` + `add_dock()` kullanır. 4.8'de `verify.ps1` yeşil (970 doğrulama), gerçek editör duman testi 22/22.
 * **GDScript ve `ClassDB`:** betik kendi iç sınıfından türeyemez, `self.free()` hata verir, `onready_with_cast` uyarısı eklendi, `ClassDB.can_instantiate()` betik sınıflarını tanımaz.
 * **Oyun görünümü ve yeni API'ler:** yeni projelerde oyun varsayılan olarak editöre gömülü açılır, `Alt + Enter` yerleşik tam ekran kısayoludur; `Trail3D`, bulanık arama API'si ve `Control` ses tema öğeleri eklendi.

@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <b>Godot Engine 4.8 için Tam Entegre Otonom Yapay Zeka Oyun Geliştirme Asistanı</b><br>
+  <b>Godot 4.7.2+ (4.8 önerilir) için Tam Entegre Otonom Yapay Zeka Oyun Geliştirme Asistanı</b><br>
   <i>Canlı SSE Streaming • Cerrahi Kod Düzenleme • @Mention Otomasyonu • Context Compaction • Undo/Redo (Ctrl+Z) • 9Router & Çoklu Model Desteği</i>
 </p>
 
@@ -26,7 +26,7 @@
 
 ## 🌟 Temel Özellikler
 
-* ⚡ **Doğrudan Editör Entegrasyonu:** Godot 4.8 sağ dock paneline yerleşir, motoru terk etmeden AI ile sahne, kod ve oyun mantığı üretmenizi sağlar.
+* ⚡ **Doğrudan Editör Entegrasyonu:** Godot 4.7.2+ (4.8 önerilir) sağ dock paneline yerleşir, motoru terk etmeden AI ile sahne, kod ve oyun mantığı üretmenizi sağlar.
 * 🤔 **Ajan Netleştirme (`ask_user`):** Sonucu kökten değiştirecek bir belirsizlik olduğunda AI tahmin yürütmek yerine duraklayıp soru sorar. Örneğin "hexagon oluştur" isteğinde tek obje mi, oynanabilir ızgara mı, prosedürel sistem mi olduğunu sorar. `WAITING_FOR_CLARIFICATION` ayrı bir ajan durumudur.
 * 🐞 **Çalışma Zamanı Denetimi (`inspect_runtime_tree`, `inspect_runtime_node`):** `EditorDebuggerPlugin` ve autoload köprüsü ile **çalışan oyunun** canlı sahne ağacını ve düğüm değerlerini sorgular; stack trace'i gerçek kaynak dosyaya eşler.
 * 🎨 **Modern Slate & Midnight Dark Tasarım Sistemi (`AISidebarTheme`):** Cursor ve VS Code tarzı koyu slate zemin, rol bazlı konuşma balonları, kopyalanabilir/seçilebilir kod blokları, ghost butonlar ve dinamik odak stilleri.
@@ -162,8 +162,8 @@ Dürüstçe, çünkü zaten karşılaşacaksınız:
   thread üzerinde gerçekleşir. Aktif olarak incelenmektedir.
 * **AGY CLI ile görsel (Vision) desteği yok:** `agy` stream-json arayüzü görsel
   veri kabul etmez. Görsel analiz için OpenAI-uyumlu sağlayıcı kullanın.
-* **Yalnızca Godot 4.8+:** Eklenti `EditorInterface` singleton API'lerini
-  kullanır; 4.2 ve öncesinde çalışması beklenmez.
+* **Godot 4.7.2+ (4.8 önerilir):** CI `4.7.2-stable` ve `4.8-stable` sürümlerini
+  doğrular; daha eski sürümler denenmez ve desteklenmez.
 * **Yalnızca GDScript:** C# scripting desteklenmemektedir.
 
 ---

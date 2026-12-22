@@ -88,16 +88,29 @@ static func run() -> Dictionary:
 		failed += 1
 		errors.append("T6 migrate: " + str(mig.keys()))
 
-	# T7 Dokunulmamış Godot 4.7 varsayılan istemi 4.8'e geçer; kullanıcının düzenlediği istem değişmez.
+	# T7 Sürümü sabit yazan dokunulmamış eski varsayılanlar (4.7, 4.8) yer tutuculu isteme geçer; düzenlenmiş istem değişmez.
 	var def_prompt: String = AISidebarConfig.DEFAULT_CONFIG["system_prompt"]
-	var old_prompt := def_prompt.replace("Godot 4.8", "Godot 4.7")
-	var up := AISidebarConfig.migrate({"config_version": 3, "system_prompt": old_prompt})
-	var kept := AISidebarConfig.migrate({"config_version": 3, "system_prompt": old_prompt + " özel"})
-	if old_prompt != def_prompt and up["system_prompt"] == def_prompt and kept["system_prompt"] == old_prompt + " özel":
+	var upgraded := true
+	for old_version: String in ["4.7", "4.8"]:
+		var old_prompt := def_prompt.replace(AISidebarConfig.GODOT_VERSION_TOKEN, old_version)
+		var up := AISidebarConfig.migrate({"config_version": 3, "system_prompt": old_prompt})
+		var kept := AISidebarConfig.migrate({"config_version": 3, "system_prompt": old_prompt + " özel"})
+		if old_prompt == def_prompt or up["system_prompt"] != def_prompt or kept["system_prompt"] != old_prompt + " özel":
+			upgraded = false
+	if upgraded:
 		passed += 1
 	else:
 		failed += 1
 		errors.append("T7 default prompt upgrade")
+
+	# T8 Modele giden istemde yer tutucu kalmaz, çalışan motorun sürümü yazar (4.7.2 / 4.8).
+	var sent := AISidebarConfig.resolved_system_prompt(AISidebarConfig.DEFAULT_CONFIG)
+	var engine_full := str(Engine.get_version_info()["string"])
+	if sent.begins_with("Godot %s editör" % AISidebarConfig.engine_version()) and engine_full.begins_with(AISidebarConfig.engine_version() + "-") and not AISidebarConfig.GODOT_VERSION_TOKEN in sent:
+		passed += 1
+	else:
+		failed += 1
+		errors.append("T8 resolved prompt: %s / %s" % [sent.left(40), engine_full])
 
 	_clean()
 	return {"name": "ConfigSafetyTests", "passed": passed, "failed": failed, "errors": errors}

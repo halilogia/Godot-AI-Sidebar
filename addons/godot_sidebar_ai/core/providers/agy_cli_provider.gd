@@ -320,7 +320,7 @@ func _format_prompt(messages: Array, tools_schema: Array, images: Array, cfg: Di
 	var buffer: PackedStringArray = []
 
 	# Sistem Yönergesi
-	var sys_prompt = cfg.get("system_prompt", "")
+	var sys_prompt := AISidebarConfig.resolved_system_prompt(cfg)
 	if not sys_prompt.is_empty():
 		buffer.append("=== SYSTEM DIRECTIVE ===")
 		buffer.append(sys_prompt)

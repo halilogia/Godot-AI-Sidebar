@@ -2,6 +2,7 @@ name: verify
 
 # Refactor Faz 4.A.8: her push / PR'da yerel `verify.ps1` ile aynı doğrulama
 # (typecheck + sıkı uyarı cırcırı + birim testleri), Linux headless Godot ile.
+# Desteklenen iki motor sürümünde ayrı ayrı koşar; biri kırılınca diğeri iptal edilmez (fail-fast: false).
 # Canlı 9Router testi (-Live) CI'da koşmaz: 127.0.0.1:20128 yerel bir servistir.
 
 on:
@@ -14,10 +15,15 @@ permissions:
 
 jobs:
   verify:
+    name: verify (Godot ${{ matrix.godot_version }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        godot_version: ["4.7.2-stable", "4.8-stable"]
     env:
-      GODOT_VERSION: 4.8-stable
+      GODOT_VERSION: ${{ matrix.godot_version }}
     steps:
       - uses: actions/checkout@v4
 

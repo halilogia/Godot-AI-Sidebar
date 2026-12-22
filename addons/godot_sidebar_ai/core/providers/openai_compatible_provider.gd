@@ -133,7 +133,7 @@ func send_multimodal_chat(messages: Array, tools_schema: Array, images: Array) -
 		return
 		
 	_stream_buffer = ""
-	var config = AISidebarConfig.load_config()
+	var config: Dictionary = AISidebarConfig.load_config()
 	var base_url = get_clean_base_url(config.get("base_url", "http://localhost:20128/v1"))
 	var api_key = config.get("api_key", "").strip_edges()
 	var model = config.get("selected_model", "all")
@@ -146,7 +146,7 @@ func send_multimodal_chat(messages: Array, tools_schema: Array, images: Array) -
 		headers.append("Authorization: Bearer " + api_key)
 		
 	var payload_messages: Array = []
-	var sys_prompt: String = config.get("system_prompt", "")
+	var sys_prompt := AISidebarConfig.resolved_system_prompt(config)
 	if not sys_prompt.is_empty():
 		payload_messages.append({"role": "system", "content": sys_prompt})
 		

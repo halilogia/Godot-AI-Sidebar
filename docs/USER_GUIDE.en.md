@@ -29,7 +29,7 @@ A short version of this guide is built into the plugin: the **Help** (?) button 
 2. Copy the `addons/godot_sidebar_ai/` folder into your game project's `addons/` folder.
 3. In Godot, enable **Godot AI Sidebar** under **Project → Project Settings → Plugins**. The panel opens on the right.
 
-Requires Godot 4.8 or later.
+Requires Godot 4.7.2 or later (4.8 recommended).
 
 ## 2. Where the AI comes from (provider)
 

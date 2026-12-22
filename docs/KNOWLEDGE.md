@@ -1,10 +1,12 @@
 # 🧠 Project Knowledge Base (Godot AI Core)
 
-Bu dosya, Godot 4.8 motor özellikleri, GDScript 2.0 kuralları, 9Router/LLM protokolleri, eklenti mimarisi ve geliştirme esnasında öğrenilen kritik teknik bilgileri içerir.
+Bu dosya, Godot motor özellikleri (desteklenen sürümler: 4.7.2 ve 4.8), GDScript 2.0 kuralları, 9Router/LLM protokolleri, eklenti mimarisi ve geliştirme esnasında öğrenilen kritik teknik bilgileri içerir.
 
 ---
 
-## ⚙️ Godot 4.8 & Motor Özellikleri
+## ⚙️ Godot 4.7.2 / 4.8 & Motor Özellikleri
+
+Eklenti `4.7.2-stable` ve `4.8-stable` sürümlerini destekler (4.8 önerilir, CI ikisini de koşar). Yalnız 4.8'de olan API korumasız çağrılmaz.
 
 1. **EditorInterface Singleton:**
    * Godot 4.3 ve sonrasında `EditorInterface` global bir singleton'dır. `EditorPlugin.get_editor_interface()` yerine doğrudan `EditorInterface.get_edited_scene_root()` veya `EditorInterface.get_selection()` çağrılabilir.

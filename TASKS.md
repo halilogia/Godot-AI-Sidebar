@@ -6,6 +6,8 @@ lines and delete finished items once they are in the changelog.
 
 ## Now - v3.2.0 release
 
+- [x] Support Godot 4.7.2 and 4.8 side by side: CI matrix, runtime engine version in the system prompt, `config/features` 4.7, docs.
+- [x] Harden Three.js Forge MCP bake: gate custom pipelines behind `allow_pipelines`, enforce project-contained paths, add pipeline timeout/output cap/process-tree kill and MCP annotations.
 - [x] Cover the runtime bridge in typecheck with an active class_name instance.
 - [x] Add Three.js Forge offline 3D asset pipeline (`tools/three_forge/`, `three_forge_*` MCP tools, `godot-threejs-forge` skill).
 - [x] Harden path policy (case-insensitive, `.gitignore`, `user://godot_sidebar_ai`), MCP bridge timeouts/client cap/Content-Length, and multi-summary test output parsing.

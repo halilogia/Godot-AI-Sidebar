@@ -51,7 +51,7 @@ Tools
 **Godot version:**
 
 ```text
-4.8
+4.7
 ```
 
 **Version string:**
@@ -95,7 +95,7 @@ the official Antigravity CLI. Includes a path policy that protects project.godot
 export settings and .git, plus three approval modes from fully manual to fully
 autonomous.
 
-Requires Godot 4.8 or newer. GDScript projects only. Vision input requires an
+Requires Godot 4.7.2 or newer (4.8 recommended). GDScript projects only. Vision input requires an
 OpenAI-compatible provider; the Antigravity CLI backend does not accept images.
 ```
 

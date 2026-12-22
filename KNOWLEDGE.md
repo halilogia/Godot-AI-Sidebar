@@ -4,8 +4,10 @@ Durable, hard-won facts that cost time to learn. Index first; the full notes liv
 in `docs/KNOWLEDGE.md`, `docs/AI_SHARED_MEMORY.md` and `brain/knowledge.md`.
 Add an entry only when it would prevent a repeat mistake.
 
-## Godot 4.8 editor API
+## Godot editor API (4.7.2 and 4.8)
 
+- Supported engines: `4.7.2-stable` and `4.8-stable` (recommended). Code must parse and
+  run on both, so do not call a 4.8-only API without a guard; CI runs both.
 - `EditorInterface` is a global singleton — call it directly, not through
   `get_editor_interface()`.
 - Use `EditorInterface.get_editor_undo_redo()` (`EditorUndoRedoManager`), never a
