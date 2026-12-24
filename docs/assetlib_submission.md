@@ -1,120 +1,145 @@
-# Godot Asset Library — Submission Checklist
+# Godot Asset Store — Submission Checklist
 
-This file prepares the Asset Library submission. It is **internal preparation**,
-not a published document. Submitting requires logging into the Asset Library web
-form with your own account, so the final click has to be yours.
+This file prepares the **new Godot Asset Store** (`store.godotengine.org`) submission.
+It is **internal preparation**, not a published document. Submitting requires logging
+into the Asset Store web UI with your own account, so the final click belongs to you.
 
 ---
 
-## ⚠️ Read this before submitting
+## Differences from the old Asset Library
 
-> **The GPL-3.0 question is unresolved.**
+| Area | Old Asset Library (`godotengine.org/asset-library`) | New Asset Store (`store.godotengine.org`) |
+| :--- | :--- | :--- |
+| Distribution | Linked to a GitHub tag archive | Uploads a self-contained ZIP per version (max 1 GB) |
+| Identity | Repository host + URL | Publisher name/slug + Asset name/slug + Source code link |
+| AI disclosure | Not required | **Required** AI usage disclosure field |
+| Description & tags | Single plain description + category | Separate Summary, Description, Tags, Asset type, License |
+| Tags rules | Free-form | Cannot repeat the asset name; no singular/plural duplicates |
+| Icon / cover | Raw GitHub icon URL | Uploaded **16:9 thumbnail** required; optional featured image, screenshots, YouTube URL |
+| Cover rules | Simple icon | Must reflect the real product; staged/mock conversations, text-heavy cards, and collages are rejected |
+| Version fields | Single Godot version + version string | Version name, changelog, min Godot version, optional max Godot version |
+| License | Dropdown matching repo | Must match listing AND full text + copyright must accompany the downloaded ZIP |
+| Store URL | `godotengine.org/asset-library/asset/<id>` | `store.godotengine.org/asset/<publisher>/<asset>/` |
+
+---
+
+## GPL-3.0 status
+
+> **No explicit official ruling was found.**
 >
-> Godot's Asset Library is a distribution channel with its own terms, and it is
-> a known grey area whether GPL-licensed editor plugins can be distributed
-> through it, and under which obligations. I could not find an authoritative
-> ruling on this during research, so **I am not claiming this plugin is
-> eligible.** Verify this yourself, or get advice, before submitting. If
-> eligibility is a problem, the plugin can still be distributed via GitHub
-> Releases, which is already done.
+> The Asset Store guidelines, FAQ, Terms, and "Submitting to the Asset Store" docs
+> do not explicitly state whether GPL-3.0-or-later editor addons are accepted or
+> impose extra obligations beyond including the full license text and copyright
+> notice in the downloaded ZIP.
+>
+> However, multiple GPLv3 Addons are already listed on the live store (for example
+> `pixel-mesh-3d-builder`, `gobuild`, `default-environment-2d`,
+> `poly-haven-resource-importer`, and `unified-tabs`). Do not assume this is a
+> formal legal guarantee. If you want an explicit answer from the Godot team,
+> send the draft email below before submitting.
 
-> **Version note.** The submission must point at a version whose contents
-> actually match the tag. Earlier, the `v1.0.0` release archive contained plugin
-> code labelled `2.0.0` and was missing 15 source files. Verify the archive
-> before submitting — see "Verify the archive" below.
+### Draft email to Godot team
 
----
+```text
+Subject: GPL-3.0 editor addon on the Godot Asset Store
 
-## What the Asset Library requires
+Hi Godot team,
 
-| Requirement | Status |
-| :--- | :--- |
-| Files under `addons/<name>/` | ✅ `addons/godot_sidebar_ai/` |
-| `plugin.cfg` present | ✅ |
-| `LICENSE` (or `LICENSE.md`) at repo root | ✅ GPL-3.0 |
-| Copyright statement with year **and** holder inside the license file | ✅ `Copyright (C) 2026 Halil Emre` |
-| Archive must not contain `.git`, OS junk, `__MACOSX` | ✅ handled by `.gitattributes` |
-| English name and description | ✅ see below |
-| Direct (raw) icon URL, not a page URL | ✅ see below |
-| No essential git submodules | ✅ none used |
+I maintain "Godot AI Sidebar", a GDScript editor addon for Godot 4.7.2+
+licensed under GPL-3.0-or-later. I am preparing to submit it to the Godot
+Asset Store.
+
+The submission guidelines require the license to match the listing and to
+accompany the downloaded asset, but I could not find an explicit statement
+about GPL-licensed editor addons. Are GPL-3.0-or-later editor addons accepted
+on the Asset Store, and are there any additional requirements for the listing
+or uploaded ZIP beyond including the full license text and copyright notice?
+
+Thank you,
+Halil Emre
+https://github.com/halilogia/Godot-AI-Sidebar
+```
 
 ---
 
 ## Copy-paste submission fields
 
-**Category:**
-
-```text
-Tools
-```
-
-**Godot version:**
-
-```text
-4.7
-```
-
-**Version string:**
-
-```text
-3.2.0
-```
-
-**Repository host / URL:**
-
-```text
-GitHub
-https://github.com/halilogia/Godot-AI-Sidebar
-```
-
-**Name:**
+**Asset Name:**
 
 ```text
 Godot AI Sidebar
 ```
 
-**Description** (plain text, no markup — the form does not render Markdown):
+**Asset Type:**
+
+```text
+Addon
+```
+
+**Summary:**
+
+```text
+An autonomous AI game-development agent inside the Godot 4 editor dock with UndoRedo, live runtime inspection, and multi-provider support.
+```
+
+**Description:**
 
 ```text
 An AI game-development agent that runs inside the Godot 4 editor dock.
 
 Unlike a chat window that sits next to your project, it reads your open scene,
-selected node and active script automatically. It asks a clarifying question
+selected node, and active script automatically. It asks a clarifying question
 when a request is genuinely ambiguous instead of guessing, edits scripts
 surgically with a line-level diff, and validates GDScript before writing it to
 disk. Every scene and node change goes through Godot's own EditorUndoRedoManager,
 so Ctrl+Z behaves exactly as it does for manual edits.
 
 It can also inspect the game while it is running: a debugger bridge exposes the
-live scene tree, node values and runtime errors to the agent, and maps stack
-traces back to real project files. This makes questions like "why is the player
-not moving" answerable rather than guesswork.
+live scene tree, node values, and runtime errors to the agent, and maps stack
+traces back to real project files.
 
 Supports OpenAI-compatible backends (9Router, OpenRouter, Ollama, LM Studio) and
 the official Antigravity CLI. Includes a path policy that protects project.godot,
-export settings and .git, plus three approval modes from fully manual to fully
+export settings, and .git, plus three approval modes from fully manual to fully
 autonomous.
 
-Requires Godot 4.7.2 or newer (4.8 recommended). GDScript projects only. Vision input requires an
-OpenAI-compatible provider; the Antigravity CLI backend does not accept images.
+Requires Godot 4.7.2 or newer (4.8 recommended). GDScript projects only. Vision
+input requires an OpenAI-compatible provider; the Antigravity CLI backend does
+not accept images.
+
+This Asset Store package includes the editor addon only. Additional development
+tools, demos, and optional external integrations are available in the full
+GitHub repository.
 ```
 
-**Icon URL** (must be a direct link, and `main` must contain this file):
+**Tags** (no asset name, no singular/plural duplicates):
 
 ```text
-https://raw.githubusercontent.com/halilogia/Godot-AI-Sidebar/main/docs/icon.png
+ai, assistant, editor, agent, gdscript, debugging, workflow, automation, llm
 ```
 
-> [!NOTE]
-> Asset Library previews render icons as raster images. The plugin icon is
-> `docs/icon.png` on `main` (the root `icon.ico` is the Windows icon). Verify by
-> opening the URL in a private browser window before submitting - a 404 here
-> silently produces an icon-less listing.
+**Version:**
+
+```text
+3.2.0
+```
+
+**Minimum Godot version:**
+
+```text
+4.7.2
+```
 
 **License:**
 
 ```text
 GPLv3
+```
+
+**Link to source code:**
+
+```text
+https://github.com/halilogia/Godot-AI-Sidebar
 ```
 
 **Issues / support URL:**
@@ -123,63 +148,49 @@ GPLv3
 https://github.com/halilogia/Godot-AI-Sidebar/issues
 ```
 
+**AI usage disclosure:**
+
+Fill honestly according to the Store form options (the addon is an AI coding tool and parts of the project/documentation were developed with AI assistance).
+
 ---
 
-## Verify the archive before submitting
+## 16:9 thumbnail shot list (real session only)
 
-The Asset Library downloads the archive generated for the tag. Run these checks
-first, because a broken archive means users install a broken plugin and the
-listing gets bad reviews it cannot recover from.
+Do **not** reuse the staged README images. Take a real 1920x1080 (16:9) capture:
+
+1. Open a clean Godot 4.8 test project and enable **Godot AI Sidebar**.
+2. Connect a real model/API and run a short, visual prompt in English (for example: "Add a slowly rotating cube and attach a script for it").
+3. Frame the 1920x1080 window so the sidebar conversation (real prompt, real tool call, real reply) and the resulting scene/script are visible together.
+4. Confirm no API keys, tokens, personal paths, usernames, or private project data appear.
+5. Check legibility at small thumbnail size. Do not add slogans, feature lists, or collages.
+6. Upload under **Media -> Thumbnail** in the Asset Store dashboard.
+
+---
+
+## Build & verify the Store ZIP
+
+Build the package strictly from a committed git ref (never the dirty working tree):
 
 ```powershell
-# 1. Download the release archive for the version you are submitting, then:
-
-# Confirm the version inside the archive matches the tag
-#   addons/godot_sidebar_ai/plugin.cfg  ->  version="3.2.0"
-
-# Confirm the archive actually contains the newer source files.
-# All of these must be present:
-#   core/providers/agy_cli_provider.gd
-#   core/runtime/runtime_bridge.gd
-#   core/runtime/debugger_plugin.gd
-#   core/agent/context_compactor.gd
-#   core/chat/mention_manager.gd
-#   ui/components/clarification_card.gd
-#   ui/theme/sidebar_theme.gd
-
-# 2. Point Godot at the extracted folder and confirm the plugin loads:
-#    Project -> Project Settings -> Plugins -> Enable "Godot AI Sidebar"
-#    The Output panel must print: [Godot AI Core] Eklenti başarıyla yüklendi
+powershell -ExecutionPolicy Bypass -File scripts\build_store_zip.ps1 -Ref <commit-or-tag> -OutPath dist\godot-ai-sidebar-store-v3.2.0.zip
 ```
 
-A useful automated cross-check: count the `.gd` files in the archive and compare
-against the repository. The v3.2.0 source has **147 `.gd` files** inside
-`addons/godot_sidebar_ai/` (398 files in total including `.uid` sidecars; 251
-excluding `.uid`).
+The script:
+1. Exports only `addons/godot_sidebar_ai/`, `LICENSE`, and `docs/store_readme.md` (renamed to `README.md`) via `git archive`.
+2. Removes `addons/godot_sidebar_ai/skills/godot-threejs-forge/` in the staging folder.
+3. Confirms `plugin.cfg`, `LICENSE` (with copyright line), and `README.md` exist.
+4. Audits the staged package and fails if mandatory references to missing files (`three_forge/`, `mcp_proxy`, `game_shot.ps1`, `docs/media/`) remain.
 
----
-
-## Submission steps
-
-1. Log in at <https://godotengine.org/asset-library/asset>.
-2. Choose **Submit Asset**.
-3. Fill the fields from the section above.
-4. Set asset type to **Addon**.
-5. Submit and wait for review. Reviews are done by volunteers and can take days
-   to weeks; there is no SLA.
-6. Note the resulting asset ID and URL, then add a badge to `README.md`.
+Before uploading:
+- Confirm `addons/godot_sidebar_ai/plugin.cfg` matches the version string you enter in the Store.
+- Extract the ZIP into a blank Godot 4.7.2 and 4.8 project and enable the plugin.
 
 ---
 
 ## After it is listed
 
-Once approved, add this to the top of `README.md`, right below the badges:
+Add the Store badge near the top of `README.md`:
 
 ```markdown
-[![Godot Asset Library](https://img.shields.io/badge/Godot%20Asset%20Library-listed-478cbf)](ASSET_LIBRARY_URL)
+[![Godot Asset Store](https://img.shields.io/badge/Godot%20Asset%20Store-listed-478cbf)](https://store.godotengine.org/asset/<publisher>/<asset>/)
 ```
-
-This matters more than it looks: Godot's built-in **AssetLib tab inside the
-editor** is a discovery channel that has nothing to do with GitHub search. Most
-Godot users find plugins there rather than on GitHub. It is the single
-highest-leverage distribution step available for this project.

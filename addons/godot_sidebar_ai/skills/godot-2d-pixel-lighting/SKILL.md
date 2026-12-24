@@ -128,9 +128,10 @@ Full-resolution layers over the upscaled world: a full-rect `ColorRect` (`MOUSE_
 
 ## 7. Verification
 
-Add `tools/capture.gd` to the project: a `SceneTree` script that loads the main scene, waits ~20 frames, then for each `preset@x,y` argument sets the time of day and camera, waits ~45 frames and saves `root.get_texture().get_image()` as PNG. Run it with the sidebar's screenshot tool:
+Add `tools/capture.gd` to the project: a `SceneTree` script that loads the main scene, waits ~20 frames, then for each `preset@x,y` argument sets the time of day and camera, waits ~45 frames and saves `root.get_texture().get_image()` as PNG. Capture the frames with the MCP `screenshot` tool, or optionally (if the full Godot AI Sidebar repository is available) with:
 
 ```powershell
+# Optional (requires full repository checkout):
 tools\game_shot.ps1 -Project <project> -Views "golden@640,520 noon@640,520 night@640,520"
 ```
 
