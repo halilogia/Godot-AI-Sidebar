@@ -78,10 +78,13 @@ func _run():
 	game.director.haul = [2,1,1,0,0,0,0,0]
 	game.profile.collect(game.director.haul)
 	_expect(data.medals[0]==216 and game.director.haul[0]==0,"collect")
-	# Stands still until somebody wins the duel.
+	# Stands still with one point of health until somebody hits.
 	var seen := false
 	for i in 3600:
 		await physics_frame
+		if game.player.hp>0:
+			game.player.hp = 1
+			game.player.shield = 0.
 		seen = game.replay.active
 		if seen: break
 	await _shot("olum",12)
