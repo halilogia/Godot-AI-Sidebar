@@ -25,7 +25,7 @@ jobs:
     env:
       GODOT_VERSION: ${{ matrix.godot_version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download Godot ${{ env.GODOT_VERSION }}
         run: |
