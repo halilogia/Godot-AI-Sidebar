@@ -43,7 +43,7 @@ docs/ brain/ screenshots/    long-form docs, plans, captured evidence
 8. **Additive git only.** No `reset --hard`, `push --force`, `clean -fd`.
 9. **No single-game files here.** `tools/` holds helpers that work for any game.
    Scripts for one game (sounds, icons, screenshots, playtests) live in that
-   game's own `tools/` folder with a `.gdignore`.
+   game's own `tools/` folder with a `.gdignore`. `test_tools_scope.gd` checks this.
 
 ## Definition of done
 
