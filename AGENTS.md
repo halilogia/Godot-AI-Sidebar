@@ -41,6 +41,9 @@ docs/ brain/ screenshots/    long-form docs, plans, captured evidence
 7. **Surgical edits.** Replace the block, not the file; never delete existing
    comments or architecture notes.
 8. **Additive git only.** No `reset --hard`, `push --force`, `clean -fd`.
+9. **No single-game files here.** `tools/` holds helpers that work for any game.
+   Scripts for one game (sounds, icons, screenshots, playtests) live in that
+   game's own `tools/` folder with a `.gdignore`.
 
 ## Definition of done
 
