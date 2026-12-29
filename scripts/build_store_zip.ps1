@@ -55,23 +55,24 @@ try {
         if ($ReadmePath) {
             Copy-Item -Path (Resolve-Path $ReadmePath).Path -Destination $targetReadme -Force
         } else {
-            $refReadme = Join-Path $stageDir "docs\store_readme.md"
-            Move-Item -Path $refReadme -Destination $targetReadme -Force
             $docsDir = Join-Path $stageDir "docs"
+            $refReadme = Join-Path $docsDir "store_readme.md"
+            Move-Item -Path $refReadme -Destination $targetReadme -Force
             if ((Test-Path $docsDir) -and (Get-ChildItem -Path $docsDir -Force).Count -eq 0) {
                 Remove-Item -Path $docsDir -Force
             }
         }
 
         # 3. Remove Three.js Forge skill from the store package only
-        $forgeSkill = Join-Path $stageDir "addons\godot_sidebar_ai\skills\godot-threejs-forge"
+        $addonStage = Join-Path (Join-Path $stageDir "addons") "godot_sidebar_ai"
+        $forgeSkill = Join-Path (Join-Path $addonStage "skills") "godot-threejs-forge"
         if (Test-Path $forgeSkill) {
             Remove-Item -Path $forgeSkill -Recurse -Force
             Write-Host "[store-zip] Removed skills/godot-threejs-forge/ from staging." -ForegroundColor Yellow
         }
 
         # 4. Validate required files and license/version metadata
-        $pluginCfgPath = Join-Path $stageDir "addons\godot_sidebar_ai\plugin.cfg"
+        $pluginCfgPath = Join-Path $addonStage "plugin.cfg"
         $licensePath = Join-Path $stageDir "LICENSE"
         if (-not (Test-Path $pluginCfgPath)) { throw "Missing addons/godot_sidebar_ai/plugin.cfg" }
         if (-not (Test-Path $licensePath)) { throw "Missing LICENSE" }
@@ -89,9 +90,10 @@ try {
         }
 
         # 5. Audit staged files for mandatory references to excluded repo files
-        $textExts = @(".md", ".gd", ".tscn", ".cfg", ".json", ".ps1", ".sh", ".txt")
+        $textExts = @(".md", ".gd", ".tscn", ".cfg", ".json", ".ps1", ".sh", ".txt", ".tres", ".mjs")
         $patterns = @(
             @{ Name = "three_forge/"; Regex = "three_forge/" },
+            @{ Name = "godot-threejs-forge"; Regex = "godot-threejs-forge" },
             @{ Name = "mcp_proxy"; Regex = "mcp_proxy" },
             @{ Name = "docs/media/"; Regex = "docs/media/" },
             @{ Name = "game_shot.ps1"; Regex = "game_shot\.ps1" }
@@ -158,8 +160,42 @@ try {
         if (Test-Path $OutPath) {
             Remove-Item -Path $OutPath -Force
         }
+        $outFullPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutPath)
 
-        Compress-Archive -Path (Join-Path $stageDir "*") -DestinationPath $OutPath -Force
+        Add-Type -AssemblyName System.IO.Compression
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $stagedFiles = @(Get-ChildItem -Path $stageDir -Recurse -File)
+        $zip = [System.IO.Compression.ZipFile]::Open($outFullPath, [System.IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($file in $stagedFiles) {
+                $entryName = $file.FullName.Substring($stageDir.Length + 1).Replace('\', '/')
+                [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal)
+            }
+        } finally {
+            $zip.Dispose()
+        }
+
+        # Re-open the written ZIP and verify portable entry names and layout
+        $verifyZip = [System.IO.Compression.ZipFile]::OpenRead($outFullPath)
+        try {
+            $entryNames = @($verifyZip.Entries | ForEach-Object { $_.FullName })
+        } finally {
+            $verifyZip.Dispose()
+        }
+        $badSeparator = @($entryNames | Where-Object { $_.Contains('\') })
+        if ($badSeparator.Count -gt 0) {
+            throw "ZIP contains backslash entry names (e.g. $($badSeparator[0]))"
+        }
+        $unexpectedEntries = @($entryNames | Where-Object {
+            $_ -notmatch '^(addons/.+|LICENSE|README\.md)$' -or $_ -match '(^|/)\.{1,2}(/|$)' -or $_ -match '//'
+        })
+        if ($unexpectedEntries.Count -gt 0) {
+            throw "ZIP contains unexpected entries: $($unexpectedEntries -join ', ')"
+        }
+        if ($entryNames.Count -ne $stagedFiles.Count) {
+            throw "ZIP entry count ($($entryNames.Count)) does not match staged file count ($($stagedFiles.Count))"
+        }
+
         $sizeKb = [math]::Round((Get-Item $OutPath).Length / 1KB, 1)
         Write-Host "[store-zip] SUCCESS: $OutPath ($sizeKb KB, v$version, ref=$commit)" -ForegroundColor Green
     } finally {

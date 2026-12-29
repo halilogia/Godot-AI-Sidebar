@@ -338,6 +338,7 @@ func _run_all() -> void:
 	
 	var total_passed = 0
 	var total_failed = 0
+	var total_skipped = 0
 	
 	for suite in suites:
 		# Derlenemeyen paket `run()` taşımaz; çağırmak _init'i yarıda keser, runner quit()'e ve
@@ -352,19 +353,25 @@ func _run_all() -> void:
 		var s_name = res.get("name", "Unknown")
 		var s_pass = res.get("passed", 0)
 		var s_fail = res.get("failed", 0)
+		var s_skip = res.get("skipped", 0)
 		var s_errs = res.get("errors", [])
 		# Fail-closed: run() çalışma anında çökerse GDScript boş sonuç döndürür
 		# ("Unknown 0/0"). Sonuç yoksa veya hiç assertion koşmadıysa paket başarısızdır.
-		if not res.has("name") or s_pass + s_fail == 0:
+		if not res.has("name") or s_pass + s_fail + s_skip == 0:
 			s_name = str(res.get("name", suite.resource_path.get_file()))
 			s_fail = 1
+			s_skip = 0
 			s_errs = ["Suite crashed or ran no assertions (see SCRIPT ERROR above)."]
 
 		total_passed += s_pass
 		total_failed += s_fail
+		total_skipped += s_skip
 		
 		if s_fail == 0:
-			print(" [PASS] " + s_name + " (" + str(s_pass) + "/" + str(s_pass + s_fail) + " passed)")
+			var pass_detail = str(s_pass) + "/" + str(s_pass + s_fail) + " passed"
+			if s_skip > 0:
+				pass_detail += ", " + str(s_skip) + " skipped"
+			print(" [PASS] " + s_name + " (" + pass_detail + ")")
 		else:
 			print(" [FAIL] " + s_name + " (" + str(s_fail) + " FAILED):")
 			for e in s_errs:
@@ -373,7 +380,10 @@ func _run_all() -> void:
 	restore_user_config()
 	print("--------------------------------------------------")
 	if total_failed == 0:
-		print("🎉 ALL TESTS PASSED! Total: " + str(total_passed) + " assertions.")
+		var skip_note = ""
+		if total_skipped > 0:
+			skip_note = ", " + str(total_skipped) + " skipped"
+		print("🎉 ALL TESTS PASSED! Total: " + str(total_passed) + " assertions" + skip_note + ".")
 		quit(0)
 	else:
 		print("❌ TEST SUITE FAILED! Passed: " + str(total_passed) + ", Failed: " + str(total_failed))

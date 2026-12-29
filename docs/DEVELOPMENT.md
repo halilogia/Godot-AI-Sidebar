@@ -172,11 +172,14 @@ Editörü ekranda açar, panelin yüklendiğini, temanın kökte olduğunu, duru
 
 ## 11. GitHub Actions (CI)
 
-`.github/workflows/verify.yml`: her `main` push'unda ve her PR'da, ubuntu-latest üzerinde, `4.7.2-stable` ve `4.8-stable` için ayrı ayrı (biri kırılınca diğeri iptal edilmez):
+`.github/workflows/verify.yml`: her `main` push'unda, her PR'da ve `release.yml`'den `workflow_call` ile çağrıldığında, ubuntu-latest üzerinde, `4.7.2-stable` ve `4.8-stable` için ayrı ayrı (biri kırılınca diğeri iptal edilmez):
 
 1. Matristeki Godot sürümünün Linux ikilisi indirilir.
 2. Proje bir kez `--headless --editor --quit` ile açılır (içe aktarma önbelleği). Fail-closed: zaman aşımı veya sıfır dışı çıkış kırmızı; kapanıştaki "leaked" satırları bilinen gürültüdür, taranmaz.
 3. Yereldekiyle aynı `./verify.ps1` pwsh altında koşar (`-Live` hariç).
+4. `4.8-stable` ayağı ayrıca `scripts/build_store_zip.ps1 -Ref HEAD` ile Store ZIP üretir, açar ve `addons/godot_sidebar_ai/plugin.cfg` varlığını denetler.
+
+`.github/workflows/release.yml`: `v*` tag'inde veya `workflow_dispatch` ile çalışır. Önce `verify.yml`'yi çağırır; `package` işi `needs: verify` ile bağlıdır. Tag'de `v` sonrası sürüm `plugin.cfg` içindeki `version` ile eşleşmezse veya release zaten varsa hata verir; mevcut asset'in üzerine yazmaz. `workflow_dispatch` yalnız artifact üretir, release oluşturmaz.
 
 CI config'siz çalışır; yerel sonuçla farklıysa önce §7'ye bak. Linux dosya sistemi büyük/küçük harf duyarlıdır: Windows'ta görünmeyen yol harf hataları CI'da çıkar.
 

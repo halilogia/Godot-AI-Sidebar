@@ -9,6 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -53,3 +54,17 @@ jobs:
             Write-Host "::error title=verify.ps1 failed::$msg"
           }
           exit $code
+
+      - name: Build and verify Store ZIP
+        if: matrix.godot_version == '4.8-stable'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          ./scripts/build_store_zip.ps1 -Ref HEAD -OutPath "$env:RUNNER_TEMP/store.zip"
+          $extractDir = Join-Path $env:RUNNER_TEMP "store-extract"
+          Expand-Archive -Path "$env:RUNNER_TEMP/store.zip" -DestinationPath $extractDir -Force
+          $pluginCfg = Join-Path $extractDir "addons/godot_sidebar_ai/plugin.cfg"
+          if (-not (Test-Path $pluginCfg)) {
+            throw "Store ZIP is missing addons/godot_sidebar_ai/plugin.cfg"
+          }
+          Write-Host "Store ZIP OK: addons/godot_sidebar_ai/plugin.cfg present"

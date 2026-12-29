@@ -179,7 +179,9 @@ The script:
 1. Exports only `addons/godot_sidebar_ai/`, `LICENSE`, and `docs/store_readme.md` (renamed to `README.md`) via `git archive`.
 2. Removes `addons/godot_sidebar_ai/skills/godot-threejs-forge/` in the staging folder.
 3. Confirms `plugin.cfg`, `LICENSE` (with copyright line), and `README.md` exist.
-4. Audits the staged package and fails if mandatory references to missing files (`three_forge/`, `mcp_proxy`, `game_shot.ps1`, `docs/media/`) remain.
+4. Audits the staged package (including `.tres` and `.mjs` files) and fails if mandatory references to missing files (`three_forge/`, `godot-threejs-forge`, `mcp_proxy`, `game_shot.ps1`, `docs/media/`) remain.
+
+CI (`verify.yml`) runs the same script on Ubuntu with `-Ref HEAD` and checks that `plugin.cfg` is in the extracted ZIP. `release.yml` refuses to publish when the `v*` tag does not match `plugin.cfg`'s `version` or when the release already exists.
 
 Before uploading:
 - Confirm `addons/godot_sidebar_ai/plugin.cfg` matches the version string you enter in the Store.
