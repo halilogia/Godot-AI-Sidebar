@@ -108,6 +108,7 @@ const TestDocsCoverage = preload("res://tests/test_docs_coverage.gd")
 const TestLineBudget = preload("res://tests/test_line_budget.gd")
 const TestStaticReferences = preload("res://tests/test_static_references.gd")
 const TestToolsScope = preload("res://tests/test_tools_scope.gd")
+const TestArchAudit = preload("res://tests/test_arch_audit.gd")
 const TestI18n = preload("res://tests/test_i18n.gd")
 const TestMcpBridge = preload("res://tests/test_mcp_bridge.gd")
 const TestBlenderBridge = preload("res://tests/test_blender_bridge.gd")
@@ -308,6 +309,7 @@ func _run_all() -> void:
 		TestLineBudget,
 		TestStaticReferences,
 		TestToolsScope,
+		TestArchAudit,
 		TestI18n,
 		TestMcpBridge,
 		TestBlenderBridge,
