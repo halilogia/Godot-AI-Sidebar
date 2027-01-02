@@ -1,28 +1,25 @@
 #!/usr/bin/env python3
 """Shared architecture fitness-function auditor for Godot 4 / GDScript projects.
 
-Enforces universal rules across any Godot project and supports optional
-project-local overrides via ``<project>/.arch_audit.json``.
+Checks ONLY deterministic, zero-noise rules backed by real code structure
+(comments, inline comments, and single/multiline string literals are properly
+tokenized and ignored). No fixed line-count limits, no cross-module noise, and
+no speculative unused-signal warnings.
 
 Universal hard rules (exit code 1 on any violation):
-  - relative-node-path: no get_node("..") navigation (use groups/signals).
-  - private-access: no cross-object obj._member access (except self/super).
-  - core-to-ui-coupling: core modules must not import UI modules.
-  - persist-contract: nodes joining group "persist" implement the project's
-    persistence interface (default: get_persist_key/save_state/load_state,
-    auto-enabled only when the project defines func get_persist_key).
+  - relative-node-path: real get_node("..") navigation (use groups/signals).
+  - private-access: real cross-object obj._member access (except self/super).
+  - core-to-ui-coupling: core modules must not preload/load UI modules.
+  - persist-contract: nodes calling add_to_group("persist") implement the
+    project's persistence interface (auto-enabled only when the project
+    defines func get_persist_key).
 
-Config-driven hard rules (via .arch_audit.json):
-  - forbid_core_imports_all_other_modules: escalate any core -> non-core import.
-  - forbid_core_symbols / allow_core_symbols: forbid project-specific symbols in core.
-  - forbid_direct_mutation: restrict direct state writes to a single owner script.
+Opt-in project rules (via <project>/.arch_audit.json):
+  - forbid_core_imports_all_other_modules: forbid any core -> non-core import.
+  - forbid_core_symbols / allow_core_symbols: forbid project symbols in core.
+  - forbid_direct_mutation: restrict direct state writes to an owner script.
   - forbid_patterns: custom forbidden regex rules.
   - arch_doc: verify architecture markdown documents matching script globs.
-
-Informational warnings (--strict-warnings to fail):
-  - size: scripts with line count >= warn_lines (default 500).
-  - cross-module-preload: non-core module preloading another non-core module.
-  - unused-signal-emit / unused-signal-listener: EventBus signal hygiene.
 
 Usage:
   python tools/arch_audit.py --project .
@@ -47,7 +44,6 @@ from typing import Any
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "exclude_prefixes": ["scripts/debug/"],
-    "warn_lines": 500,
     "core_modules": ["core", "sim", "cekirdek"],
     "ui_modules": ["ui", "interface", "view"],
     "ignored_private_receivers": [],
@@ -76,16 +72,82 @@ SKIP_DIRS = {
     ".git",
     "screenshots",
 }
-STRING_LITERAL_RE = re.compile(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
-REL_NODE_PATH_RE = re.compile(r'get_node\s*\(\s*["\']\.\.')
+REL_NODE_PATH_RE = re.compile(r'\bget_node\s*\(\s*["\']\.\.')
 PRIVATE_ACCESS_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9_]*)\._([A-Za-z0-9_]+)")
-PERSIST_GROUP_RE = re.compile(r'add_to_group\s*\(\s*["\']persist["\']\s*\)')
-SIGNAL_DECL_RE = re.compile(r"^signal\s+([a-zA-Z0-9_]+)", re.M)
+PERSIST_GROUP_RE = re.compile(r'\badd_to_group\s*\(\s*["\']persist["\']\s*\)')
 
 
-def strip_strings(line: str) -> str:
-    """Mask string literal contents so regex checks avoid false positives."""
-    return STRING_LITERAL_RE.sub(lambda m: m.group(0)[0] + m.group(0)[-1], line)
+def tokenize_gd_lines(text: str) -> list[tuple[int, str, str]]:
+    """Return (line_no, code_no_comments, code_no_strings) for every line.
+
+    Correctly tracks triple-quoted multiline strings, single-quoted and
+    double-quoted strings (with backslash escapes), and inline `#` comments.
+    """
+    result: list[tuple[int, str, str]] = []
+    in_triple: str | None = None
+
+    for idx, line in enumerate(text.splitlines(), 1):
+        raw_chars: list[str] = []
+        masked_chars: list[str] = []
+        i = 0
+        n = len(line)
+        in_str: str | None = None
+
+        while i < n:
+            ch = line[i]
+            if in_triple is not None:
+                if line.startswith(in_triple, i):
+                    raw_chars.append(in_triple)
+                    masked_chars.append(in_triple)
+                    i += 3
+                    in_triple = None
+                else:
+                    raw_chars.append(" ")
+                    masked_chars.append(" ")
+                    i += 1
+                continue
+
+            if in_str is not None:
+                if ch == "\\" and i + 1 < n:
+                    raw_chars.append(line[i:i + 2])
+                    masked_chars.append("  ")
+                    i += 2
+                    continue
+                if ch == in_str:
+                    raw_chars.append(ch)
+                    masked_chars.append(ch)
+                    in_str = None
+                else:
+                    raw_chars.append(ch)
+                    masked_chars.append(" ")
+                i += 1
+                continue
+
+            if ch == "#":
+                break
+            if line.startswith('"""', i) or line.startswith("'''", i):
+                q = line[i:i + 3]
+                raw_chars.append(q)
+                masked_chars.append(q)
+                in_triple = q
+                i += 3
+                continue
+            if ch in ('"', "'"):
+                raw_chars.append(ch)
+                masked_chars.append(ch)
+                in_str = ch
+                i += 1
+                continue
+
+            raw_chars.append(ch)
+            masked_chars.append(ch)
+            i += 1
+
+        raw_code = "".join(raw_chars)
+        masked_code = "".join(masked_chars)
+        if raw_code.strip():
+            result.append((idx, raw_code, masked_code))
+    return result
 
 
 def load_config(project_dir: Path, explicit_path: Path | None) -> tuple[dict[str, Any], Path | None]:
@@ -118,7 +180,6 @@ def iter_project_scripts(
     script_roots: list[str],
     exclude_prefixes: list[str],
 ) -> tuple[list[tuple[str, Path]], list[tuple[str, Path]]]:
-    """Return (audited_scripts, all_scripts) as (posix_rel, path) tuples."""
     all_seen: dict[str, Path] = {}
     for root_rel in script_roots:
         base = project_dir if root_rel == "." else (project_dir / root_rel)
@@ -156,13 +217,13 @@ def module_of(rel: str, script_roots: list[str]) -> str:
 def compile_preload_re(script_roots: list[str]) -> re.Pattern[str]:
     named_roots = [re.escape(r) for r in script_roots if r != "."]
     if not named_roots:
-        return re.compile(r'(?:preload|load)\s*\(\s*["\']res://([^/"\']+)/')
+        return re.compile(r'\b(?:preload|load)\s*\(\s*["\']res://([^/"\']+)/')
     if "scripts" not in script_roots:
         named_roots.append("scripts")
     if "src" not in script_roots:
         named_roots.append("src")
     joined = "|".join(sorted(set(named_roots)))
-    return re.compile(rf'(?:preload|load)\s*\(\s*["\']res://(?:{joined})/([^/"\']+)/')
+    return re.compile(rf'\b(?:preload|load)\s*\(\s*["\']res://(?:{joined})/([^/"\']+)/')
 
 
 def _normalize_mutation_rules(raw: Any) -> list[dict[str, Any]]:
@@ -186,7 +247,6 @@ def _record(
 
 
 def _format_issue(item: dict[str, Any]) -> str:
-    loc = ""
     if item["file"]:
         loc = f"{item['file']}:{item['line']}" if item["line"] else item["file"]
         return f"{item['rule']}: {loc}: {item['detail']}"
@@ -198,7 +258,6 @@ def audit_project(project_dir: Path, explicit_config: Path | None = None) -> dic
     cfg, cfg_path = load_config(project_dir, explicit_config)
     script_roots = detect_script_roots(project_dir, cfg)
     exclude_prefixes = [str(p) for p in cfg.get("exclude_prefixes", [])]
-    warn_lines = int(cfg.get("warn_lines", 500))
     core_modules = set(str(m) for m in cfg.get("core_modules", []))
     ui_modules = set(str(m) for m in cfg.get("ui_modules", []))
     ignored_receivers = {"self", "super"} | set(str(r) for r in cfg.get("ignored_private_receivers", []))
@@ -223,88 +282,74 @@ def audit_project(project_dir: Path, explicit_config: Path | None = None) -> dic
     audited, all_scripts = iter_project_scripts(project_dir, script_roots, exclude_prefixes)
     preload_re = compile_preload_re(script_roots)
 
-    file_texts: dict[str, str] = {}
+    tokenized_all: dict[str, list[tuple[int, str, str]]] = {}
     for rel, path in all_scripts:
-        file_texts[rel] = path.read_text(encoding="utf-8", errors="replace")
+        tokenized_all[rel] = tokenize_gd_lines(path.read_text(encoding="utf-8", errors="replace"))
 
     cfg_persist = cfg.get("persist_methods")
     if isinstance(cfg_persist, list):
         persist_methods: list[str] | None = [str(m) for m in cfg_persist]
-    elif any("func get_persist_key" in txt for txt in file_texts.values()):
+    elif any("func get_persist_key" in raw for lines in tokenized_all.values() for _, raw, _ in lines):
         persist_methods = list(DEFAULT_PERSIST_METHODS)
     else:
         persist_methods = None
 
     errors: list[dict[str, Any]] = []
-    warnings: list[dict[str, Any]] = []
-    max_lines = 0
-    max_file = ""
 
     for rel, _path in audited:
         mod = module_of(rel, script_roots)
-        text = file_texts[rel]
-        lines = text.splitlines()
-        line_count = len(lines)
-        if line_count > max_lines:
-            max_lines = line_count
-            max_file = rel
+        tok_lines = tokenized_all[rel]
+        joined_raw = "\n".join(raw for _, raw, _ in tok_lines)
 
-        if line_count >= warn_lines:
-            _record(warnings, "size", rel, None, f"{line_count} lines (>= {warn_lines})")
+        for idx, raw_code, masked_code in tok_lines:
+            stripped = raw_code.strip()
 
-        for idx, line in enumerate(lines, 1):
-            stripped = line.strip()
-            if stripped.startswith("#"):
-                continue
-            code_line = strip_strings(line)
-
-            # 1. Relative get_node("..")
-            if REL_NODE_PATH_RE.search(line):
+            # 1. Real relative get_node("..") call (call keyword must be outside strings)
+            if "get_node" in masked_code and REL_NODE_PATH_RE.search(raw_code):
                 _record(errors, "relative-node-path", rel, idx, stripped[:95])
 
-            # 2. Cross-object private member access (string-stripped)
-            for match in PRIVATE_ACCESS_RE.finditer(code_line):
+            # 2. Real cross-object private member access (comments + strings stripped)
+            for match in PRIVATE_ACCESS_RE.finditer(masked_code):
                 obj, member = match.group(1), match.group(2)
                 if obj not in ignored_receivers and not member.startswith("_"):
                     _record(errors, "private-access", rel, idx, f"{obj}._{member}")
 
-            # 3. Core coupling (preload/load)
-            for match in preload_re.finditer(line):
-                target_mod = match.group(1)
-                if mod in core_modules and target_mod not in core_modules:
-                    if forbid_core_all:
-                        _record(errors, "core-coupling", rel, idx, f"core imports {target_mod}")
-                    elif target_mod in ui_modules:
-                        _record(errors, "core-to-ui-coupling", rel, idx, f"{mod} imports {target_mod}")
-                elif mod and target_mod != mod and target_mod not in core_modules:
-                    _record(warnings, "cross-module-preload", rel, idx, f"{mod} -> {target_mod}")
+            # 3. Real core coupling via preload/load (keyword must be outside strings)
+            if mod in core_modules and ("preload" in masked_code or "load" in masked_code):
+                for match in preload_re.finditer(raw_code):
+                    target_mod = match.group(1)
+                    if target_mod not in core_modules:
+                        if forbid_core_all:
+                            _record(errors, "core-coupling", rel, idx, f"core imports {target_mod}")
+                        elif target_mod in ui_modules:
+                            _record(errors, "core-to-ui-coupling", rel, idx, f"{mod} imports {target_mod}")
 
-            # 3b. Project-specific forbidden core symbols
+            # 3b. Opt-in forbidden symbols inside core (strings + comments stripped)
             if mod in core_modules and forbid_core_symbol_res:
                 for sym_re in forbid_core_symbol_res:
-                    if sym_re.search(line) and not any(allow_re.search(line) for allow_re in allow_core_symbol_res):
+                    if sym_re.search(masked_code) and not any(allow_re.search(masked_code) for allow_re in allow_core_symbol_res):
                         _record(errors, "core-coupling", rel, idx, stripped[:95])
                         break
 
-            # 4. Direct state mutation outside owner script
+            # 4. Opt-in direct state mutation outside owner script (strings + comments stripped)
             for rule_name, file_except, pat_list in compiled_mutations:
                 if file_except and rel == file_except:
                     continue
-                if any(pat.search(line) for pat in pat_list):
+                if any(pat.search(masked_code) for pat in pat_list):
                     _record(errors, rule_name, rel, idx, stripped[:95])
 
-            # 5. Custom forbidden patterns
+            # 5. Opt-in forbidden patterns (strings + comments stripped)
             for rule_name, pat in forbid_pattern_res:
-                if pat.search(line):
+                if pat.search(masked_code):
                     _record(errors, rule_name, rel, idx, stripped[:95])
 
-        # 6. Persist contract
-        if persist_methods and PERSIST_GROUP_RE.search(text):
-            missing = [m.split()[-1] for m in persist_methods if m not in text]
+        # 6. Persist contract (checked only against real tokenized code)
+        if persist_methods and any("add_to_group" in masked and PERSIST_GROUP_RE.search(raw) for _, raw, masked in tok_lines):
+            missing = [m.split()[-1] for m in persist_methods if not re.search(rf"\b{re.escape(m)}\b", joined_raw)]
             if missing:
                 _record(errors, "persist-contract", rel, None, f"missing {', '.join(missing)}")
 
-    # 7. Architecture doc sync check (config-driven)
+    # 7. Opt-in architecture doc sync check
     arch_cfg = cfg.get("arch_doc")
     if isinstance(arch_cfg, dict) and arch_cfg.get("path"):
         arch_path = project_dir / str(arch_cfg["path"])
@@ -333,47 +378,16 @@ def audit_project(project_dir: Path, explicit_config: Path | None = None) -> dic
         else:
             _record(errors, "arch-doc-drift", None, None, f"{arch_cfg['path']} is missing")
 
-    # EventBus signal hygiene (informational warnings)
-    event_bus_paths = [
-        path for rel, path in all_scripts
-        if path.name == "event_bus.gd" and module_of(rel, script_roots) in core_modules
-    ]
-    if event_bus_paths:
-        all_code = "\n".join(file_texts.values())
-        for eb_path in event_bus_paths:
-            eb_text = eb_path.read_text(encoding="utf-8", errors="replace")
-            for sig in SIGNAL_DECL_RE.findall(eb_text):
-                emitted = (
-                    f"{sig}.emit" in all_code
-                    or f'emit_signal("{sig}"' in all_code
-                    or f"emit_signal('{sig}'" in all_code
-                )
-                connected = (
-                    f"{sig}.connect" in all_code
-                    or f'connect("{sig}"' in all_code
-                    or f"connect('{sig}'" in all_code
-                )
-                if not emitted:
-                    _record(warnings, "unused-signal-emit", None, None, f"EventBus.{sig} is never emitted")
-                if not connected:
-                    _record(warnings, "unused-signal-listener", None, None, f"EventBus.{sig} has no listeners")
-
     error_counts = dict(sorted(Counter(e["rule"] for e in errors).items()))
-    warning_counts = dict(sorted(Counter(w["rule"] for w in warnings).items()))
     return {
         "project": project_dir.name,
         "path": str(project_dir),
         "config": str(cfg_path) if cfg_path else None,
         "script_roots": script_roots,
         "scripts_scanned": len(audited),
-        "max_lines": max_lines,
-        "max_file": max_file,
         "error_count": len(errors),
-        "warning_count": len(warnings),
         "error_counts": error_counts,
-        "warning_counts": warning_counts,
         "errors": errors,
-        "warnings": warnings,
     }
 
 
@@ -476,17 +490,10 @@ def discover_projects(scan_roots: list[str], explicit_projects: list[str]) -> li
     return list(found.values())
 
 
-def print_single_report(report: dict[str, Any], quiet: bool, strict_warnings: bool) -> int:
-    if not quiet:
-        if report["warnings"]:
-            print(f"ARCH AUDIT WARNINGS ({report['warning_count']}):")
-            for item in report["warnings"]:
-                print(f"  WARN  {_format_issue(item)}")
-        if report["errors"]:
+def print_single_report(report: dict[str, Any], quiet: bool) -> int:
+    if report["errors"]:
+        if not quiet:
             print(f"ARCH AUDIT ERRORS ({report['error_count']}):")
-            for item in report["errors"]:
-                print(f"  ERROR {_format_issue(item)}")
-    elif report["errors"]:
         for item in report["errors"]:
             print(f"  ERROR {_format_issue(item)}")
 
@@ -495,16 +502,14 @@ def print_single_report(report: dict[str, Any], quiet: bool, strict_warnings: bo
         gd_status = "OK" if gd["exit_code"] == 0 else f"FAIL ({gd['issue_count']} issues, {gd['parse_error_count']} parse)"
         print(f"GDLINT: {gd_status}")
 
-    failed = report["error_count"] > 0 or (strict_warnings and report["warning_count"] > 0)
-    if gd and gd.get("available") and gd["exit_code"] != 0:
-        failed = True
+    failed = report["error_count"] > 0 or bool(gd and gd.get("available") and gd["exit_code"] != 0)
     status = "FAIL" if failed else "OK"
-    print(f"ARCH AUDIT {status}: {report['error_count']} error(s), {report['warning_count']} warning(s)")
+    print(f"ARCH AUDIT {status}: {report['error_count']} error(s)")
     return 1 if failed else 0
 
 
-def print_multi_report(reports: list[dict[str, Any]], summary_only: bool, strict_warnings: bool) -> int:
-    header = f"{'Project':<20} {'GD':>4} {'MaxL':>5} {'Err':>4} {'Warn':>5} {'gdlint':<18} Error Breakdown"
+def print_multi_report(reports: list[dict[str, Any]], summary_only: bool) -> int:
+    header = f"{'Project':<20} {'GD':>4} {'Err':>4} {'gdlint':<18} Error Breakdown"
     print(header)
     print("-" * len(header))
     any_fail = False
@@ -519,13 +524,8 @@ def print_multi_report(reports: list[dict[str, Any]], summary_only: bool, strict
         else:
             gd_str = f"ERR:{gd['issue_count']}/P:{gd['parse_error_count']}"
         breakdown = ", ".join(f"{k}={v}" for k, v in r["error_counts"].items()) or "-"
-        print(
-            f"{r['project'][:20]:<20} {r['scripts_scanned']:>4} {r['max_lines']:>5} "
-            f"{r['error_count']:>4} {r['warning_count']:>5} {gd_str:<18} {breakdown}"
-        )
-        if r["error_count"] > 0 or (strict_warnings and r["warning_count"] > 0):
-            any_fail = True
-        if gd and gd.get("available") and gd["exit_code"] != 0:
+        print(f"{r['project'][:20]:<20} {r['scripts_scanned']:>4} {r['error_count']:>4} {gd_str:<18} {breakdown}")
+        if r["error_count"] > 0 or (gd and gd.get("available") and gd["exit_code"] != 0):
             any_fail = True
 
     if not summary_only:
@@ -545,45 +545,56 @@ def run_self_test() -> int:
         (proj / "scripts" / "core").mkdir(parents=True)
         (proj / "scripts" / "ui").mkdir(parents=True)
         (proj / "scripts" / "alpha").mkdir(parents=True)
+        (proj / "scripts" / "beta").mkdir(parents=True)
         (proj / "docs").mkdir(parents=True)
-        (proj / "project.godot").write_text('config_version=5\n', encoding="utf-8")
+        (proj / "project.godot").write_text("config_version=5\n", encoding="utf-8")
 
-        # Valid core file with string literal containing "foo._bar" (must NOT trigger private-access)
+        # Valid core file with strings, inline comments, and multiline docstrings (0 errors!)
         (proj / "scripts" / "core" / "event_bus.gd").write_text(
-            'extends Node\nsignal ready_ok\nsignal unused_sig\nfunc info() -> String:\n\treturn "helper._secret"\n',
+            'extends Node\n'
+            'signal unused_sig\n'
+            'func info() -> String:\n'
+            '\tvar doc := """\n'
+            '\tobj._secret\n'
+            '\tget_node("../Doc")\n'
+            '\tpreload("res://scripts/ui/panel.gd")\n'
+            '\t"""\n'
+            '\tvar s := "get_node(\'../Str\') helper._secret" # tail._comment\n'
+            '\treturn doc + s\n',
             encoding="utf-8",
         )
         # Violating core file: ui import + private access + relative path + forbidden symbol
         (proj / "scripts" / "core" / "bad_core.gd").write_text(
             'extends Node\n'
             'const UiMod = preload("res://scripts/ui/panel.gd")\n'
-            'var x = other._hidden\n'
+            'var x = other._hidden # ignored._inline\n'
             'var y = get_node("../Sibling")\n'
             'var z = AlphaWidget.new()\n'
             'var ok = self._mine + super._base + obj.__dunder\n'
-            'var ok2 = WorldEnvironment.new()\n'
-            'func emit_it() -> void:\n'
-            '\tready_ok.emit()\n',
+            'var ok2 = WorldEnvironment.new()\n',
             encoding="utf-8",
         )
-        # Persist contract violation + direct mutation + inline forbidden pattern
+        # Persist contract violation + direct mutation + inline forbidden pattern + large file (must NOT warn)
+        filler = "\n".join(f"var _pad_{i} := {i}" for i in range(600))
         (proj / "scripts" / "alpha" / "item.gd").write_text(
             'extends Node\n'
+            'const BetaRef = preload("res://scripts/beta/helper.gd")\n'
             'func _ready() -> void:\n'
             '\tadd_to_group("persist")\n'
             '\tState.score += 1\n'
             '\t_t("a", "b")\n'
-            'func listen(eb: Node) -> void:\n'
-            '\teb.ready_ok.connect(func(): pass)\n',
+            '\tvar _msg := "State.score += 2 _t(\'x\', \'y\')"\n'
+            + filler + "\n",
             encoding="utf-8",
         )
+        (proj / "scripts" / "beta" / "helper.gd").write_text("extends Node\n", encoding="utf-8")
         # Valid persist owner
         (proj / "scripts" / "core" / "state.gd").write_text(
             'extends Node\nvar score := 0\nfunc get_persist_key() -> String:\n\treturn "k"\n'
             'func save_state() -> Dictionary:\n\treturn {}\nfunc load_state(_d: Dictionary) -> void:\n\tpass\n',
             encoding="utf-8",
         )
-        (proj / "scripts" / "ui" / "panel.gd").write_text('extends Control\n', encoding="utf-8")
+        (proj / "scripts" / "ui" / "panel.gd").write_text("extends Control\n", encoding="utf-8")
         (proj / "docs" / "architecture.md").write_text("Documents event_bus and state.\n", encoding="utf-8")
         (proj / ".arch_audit.json").write_text(
             json.dumps({
@@ -610,7 +621,7 @@ def run_self_test() -> int:
         )
 
         report = audit_project(proj)
-        counts = report["error_counts"]
+        assert "warnings" not in report and "warning_count" not in report, report
         expected = {
             "relative-node-path": 1,
             "private-access": 1,
@@ -620,18 +631,18 @@ def run_self_test() -> int:
             "persist-contract": 1,
             "arch-doc-drift": 1,
         }
-        assert counts == expected, f"Expected {expected}, got {counts} | errors={report['errors']}"
-        assert report["warning_counts"].get("unused-signal-emit") == 1, report["warnings"]
-        assert report["warning_counts"].get("unused-signal-listener") == 1, report["warnings"]
+        assert report["error_counts"] == expected, f"Expected {expected}, got {report['error_counts']} | errors={report['errors']}"
 
-        # Verify universal default (no .arch_audit.json) catches core -> ui without crashing
+        # Universal default (no .arch_audit.json) catches only 100% deterministic rules
         (proj / ".arch_audit.json").unlink()
         univ = audit_project(proj)
-        assert univ["error_counts"].get("core-to-ui-coupling") == 1, univ["error_counts"]
-        assert univ["error_counts"].get("private-access") == 1, univ["error_counts"]
-        assert univ["error_counts"].get("relative-node-path") == 1, univ["error_counts"]
-        assert univ["error_counts"].get("persist-contract") == 1, univ["error_counts"]
-        assert "direct-state-mutation" not in univ["error_counts"], univ["error_counts"]
+        expected_univ = {
+            "core-to-ui-coupling": 1,
+            "persist-contract": 1,
+            "private-access": 1,
+            "relative-node-path": 1,
+        }
+        assert univ["error_counts"] == expected_univ, f"Expected {expected_univ}, got {univ['error_counts']}"
 
     print("SELF-TEST OK")
     return 0
@@ -644,7 +655,6 @@ def main() -> int:
     parser.add_argument("--scan-root", action="append", default=[], help="Directory to scan for project.godot")
     parser.add_argument("--projects", action="append", default=[], help="Comma-separated project directories")
     parser.add_argument("--with-gdlint", action="store_true", help="Also run gdlint on script roots")
-    parser.add_argument("--strict-warnings", action="store_true", help="Treat warnings as failures")
     parser.add_argument("--quiet", action="store_true", help="Single-project mode: print errors and summary only")
     parser.add_argument("--summary-only", action="store_true", help="Multi-project mode: print table only")
     parser.add_argument("--json", action="store_true", help="Output structured JSON report")
@@ -671,12 +681,11 @@ def main() -> int:
             print(json.dumps({"projects": reports}, ensure_ascii=False, indent=2))
             has_err = any(
                 r["error_count"] > 0
-                or (args.strict_warnings and r["warning_count"] > 0)
                 or (r.get("gdlint", {}).get("available") and r.get("gdlint", {}).get("exit_code") != 0)
                 for r in reports
             )
             return 1 if has_err else 0
-        return print_multi_report(reports, args.summary_only, args.strict_warnings)
+        return print_multi_report(reports, args.summary_only)
 
     proj_dir = Path(args.project)
     explicit_cfg = Path(args.config) if args.config else None
@@ -688,11 +697,10 @@ def main() -> int:
         print(json.dumps(rep, ensure_ascii=False, indent=2))
         has_err = (
             rep["error_count"] > 0
-            or (args.strict_warnings and rep["warning_count"] > 0)
             or (rep.get("gdlint", {}).get("available") and rep.get("gdlint", {}).get("exit_code") != 0)
         )
         return 1 if has_err else 0
-    return print_single_report(rep, args.quiet, args.strict_warnings)
+    return print_single_report(rep, args.quiet)
 
 
 if __name__ == "__main__":
