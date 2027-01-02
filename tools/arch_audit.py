@@ -73,7 +73,7 @@ SKIP_DIRS = {
     "screenshots",
 }
 REL_NODE_PATH_RE = re.compile(r'\bget_node\s*\(\s*["\']\.\.')
-PRIVATE_ACCESS_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9_]*)\._([A-Za-z0-9_]+)")
+PRIVATE_ACCESS_RE = re.compile(r"(?:\b([A-Za-z][A-Za-z0-9_]*)|([)\]]))\._([A-Za-z0-9_]+)")
 PERSIST_GROUP_RE = re.compile(r'\badd_to_group\s*\(\s*["\']persist["\']\s*\)')
 
 
@@ -310,9 +310,11 @@ def audit_project(project_dir: Path, explicit_config: Path | None = None) -> dic
 
             # 2. Real cross-object private member access (comments + strings stripped)
             for match in PRIVATE_ACCESS_RE.finditer(masked_code):
-                obj, member = match.group(1), match.group(2)
+                obj = match.group(1) or match.group(2)
+                member = match.group(3)
                 if obj not in ignored_receivers and not member.startswith("_"):
-                    _record(errors, "private-access", rel, idx, f"{obj}._{member}")
+                    label = f"{obj}._{member}" if match.group(1) else f"<expr>{obj}._{member}"
+                    _record(errors, "private-access", rel, idx, label)
 
             # 3. Real core coupling via preload/load (keyword must be outside strings)
             if mod in core_modules and ("preload" in masked_code or "load" in masked_code):
@@ -571,6 +573,8 @@ def run_self_test() -> int:
             'var y = get_node("../Sibling")\n'
             'var z = AlphaWidget.new()\n'
             'var ok = self._mine + super._base + obj.__dunder\n'
+            'var expr_bad = preload("res://scripts/alpha/item.gd")._secret()\n'
+            'var idx_bad = items[0]._hidden\n'
             'var ok2 = WorldEnvironment.new()\n',
             encoding="utf-8",
         )
@@ -624,8 +628,8 @@ def run_self_test() -> int:
         assert "warnings" not in report and "warning_count" not in report, report
         expected = {
             "relative-node-path": 1,
-            "private-access": 1,
-            "core-coupling": 2,
+            "private-access": 3,
+            "core-coupling": 3,
             "direct-state-mutation": 1,
             "inline-loc": 1,
             "persist-contract": 1,
@@ -639,7 +643,7 @@ def run_self_test() -> int:
         expected_univ = {
             "core-to-ui-coupling": 1,
             "persist-contract": 1,
-            "private-access": 1,
+            "private-access": 3,
             "relative-node-path": 1,
         }
         assert univ["error_counts"] == expected_univ, f"Expected {expected_univ}, got {univ['error_counts']}"
